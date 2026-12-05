@@ -1,15 +1,17 @@
 import React from 'react';
-import { Easing, Interactive, interpolate, spring, useCurrentFrame, useVideoConfig } from 'remotion';
+import { Easing, interpolate, spring, useCurrentFrame, useVideoConfig } from 'remotion';
 import {
+  ArrowRight,
   Box,
   Calculator,
   CheckCircle2,
+  Code2,
   Cpu,
   Crosshair,
   Gauge,
   Layers,
   ShieldAlert,
-  ShieldCheck,
+  Sparkles,
 } from 'lucide-react';
 import { PICK_PLACE_STEPS, getRobotChoreographyAtFrame } from '../choreography';
 import { TIMELINE } from '../timeline';
@@ -21,9 +23,9 @@ interface SceneOverlayProps {
 }
 
 const cardStyle: React.CSSProperties = {
-  backgroundColor: 'rgba(15, 23, 42, 0.88)',
-  backdropFilter: 'blur(14px)',
+  backgroundColor: 'rgba(15, 23, 42, 0.96)',
   borderColor: 'rgba(51, 65, 85, 0.95)',
+  boxShadow: '0 24px 48px rgba(2, 6, 23, 0.65)',
 };
 
 const SolidRedAlertIcon: React.FC<{ className?: string }> = ({ className = 'w-6 h-6 shrink-0' }) => (
@@ -88,13 +90,12 @@ export const Scene1Overlay: React.FC<SceneOverlayProps> = ({ fontSans, fontMono 
         className="absolute inset-0 pointer-events-none"
       />
 
-      <Interactive.Div
-        name="Intro Badge"
+      <div
         style={{
           opacity: badgeEnter,
           translate: `0px ${interpolate(badgeEnter, [0, 1], [-18, 0])}px`,
         }}
-        className="relative flex items-center gap-3 self-start px-5 py-2.5 rounded-xl border bg-[#182234]/90 border-[#334155] text-[#f8fafc] shadow-xl"
+        className="relative flex items-center gap-3 self-start px-5 py-2.5 rounded-xl border bg-[#0f172a]/95 border-[#334155] text-[#f8fafc] shadow-xl"
       >
         <div className="w-8 h-8 rounded-lg bg-[#ea580c] flex items-center justify-center">
           <Box className="w-5 h-5 text-white" />
@@ -102,10 +103,9 @@ export const Scene1Overlay: React.FC<SceneOverlayProps> = ({ fontSans, fontMono 
         <span style={{ fontFamily: fontMono }} className="text-base font-semibold tracking-wide text-[#cbd5e1]">
           SIMULADOR ROBÓTICO 3 DOF · EN NAVEGADOR
         </span>
-      </Interactive.Div>
+      </div>
 
-      <Interactive.Div
-        name="Hero Title"
+      <div
         style={{
           opacity: titleEnter,
           translate: `0px ${interpolate(titleEnter, [0, 1], [32, 0])}px`,
@@ -122,7 +122,7 @@ export const Scene1Overlay: React.FC<SceneOverlayProps> = ({ fontSans, fontMono 
         <p className="text-3xl text-[#cbd5e1] font-medium leading-snug">
           Cinemática en tiempo real, automatización Pick & Place y seguridad física sin hardware costoso.
         </p>
-      </Interactive.Div>
+      </div>
     </div>
   );
 };
@@ -605,6 +605,215 @@ export const Scene5Overlay: React.FC<SceneOverlayProps> = ({ startFrame, fontSan
 export const Scene6Overlay: React.FC<SceneOverlayProps> = ({ fontSans, fontMono }) => {
   const frame = useCurrentFrame();
   const { fps } = useVideoConfig();
+  const d = TIMELINE.scenes.scene6.durationInFrames;
+
+  const enter = spring({ frame, fps, config: { damping: 200 } });
+  const activeStage = frame < d * 0.38 ? 0 : frame < d * 0.68 ? 1 : 2;
+
+  const pillars = [
+    {
+      idx: 0,
+      badge: '01 · ENTORNO DE INGENIERÍA',
+      title: 'Antigravity IDE',
+      subtitle: 'Orquestación completa asistida por IA',
+      desc: 'Permitió diseñar y refinar pieza por pieza la geometría CAD del brazo, validar la matemática, corregir límites físicos y construir esta presentación.',
+      tags: ['Arquitectura modular', 'Rediseño CAD 3D', 'Verificación continua'],
+      color: '#ea580c',
+      icon: Sparkles,
+      enterDelay: 8,
+    },
+    {
+      idx: 1,
+      badge: '02 · VISUALIZACIÓN EN NAVEGADOR',
+      title: 'React + Three.js',
+      subtitle: 'Escena 3D interactiva sin instalaciones',
+      desc: 'Renderizado en tiempo real con iluminación de estudio CAD, sombras suaves, malla metálica articulada y controles responsivos.',
+      tags: ['React 19 + Tailwind', 'Three.js / R3F', '60 FPS en WebGL'],
+      color: '#38bdf8',
+      icon: Layers,
+      enterDelay: 16,
+    },
+    {
+      idx: 2,
+      badge: '03 · LÓGICA Y DETERMINISMO',
+      title: 'Núcleo Matemático',
+      subtitle: 'Cinemática FK/IK y Física en JavaScript',
+      desc: 'Un motor aislado en kinematics.js calcula cada ángulo, trayectoria Pick & Place, colisiones contra mesa y torque dinámico J2 sin servidores externos.',
+      tags: ['kinematics.js puro', 'Cero errores NaN', 'Pruebas deterministas'],
+      color: '#10b981',
+      icon: Code2,
+      enterDelay: 24,
+    },
+  ];
+
+  return (
+    <div
+      style={{ fontFamily: fontSans }}
+      className="absolute inset-0 bg-[#0b1220] text-[#f8fafc] p-16 flex flex-col justify-between overflow-hidden"
+    >
+      {/* Fondo técnico CAD 2D sutil */}
+      <svg className="absolute inset-0 w-full h-full opacity-25 pointer-events-none" aria-hidden="true">
+        <defs>
+          <pattern id="cad-grid" width="48" height="48" patternUnits="userSpaceOnUse">
+            <path d="M 48 0 L 0 0 0 48" fill="none" stroke="#1e293b" strokeWidth="1.2" />
+            <circle cx="0" cy="0" r="1.5" fill="#334155" />
+          </pattern>
+        </defs>
+        <rect width="100%" height="100%" fill="url(#cad-grid)" />
+      </svg>
+      <div
+        style={{
+          background:
+            'radial-gradient(ellipse 55% 45% at 20% 25%, rgba(234, 88, 12, 0.14), transparent 70%), radial-gradient(ellipse 50% 45% at 85% 75%, rgba(56, 189, 248, 0.12), transparent 70%)',
+        }}
+        className="absolute inset-0 pointer-events-none"
+      />
+
+      {/* Encabezado */}
+      <div
+        style={{
+          opacity: enter,
+          translate: `0px ${interpolate(enter, [0, 1], [-20, 0])}px`,
+        }}
+        className="relative flex items-end justify-between border-b border-[#1e293b] pb-7"
+      >
+        <div className="space-y-3">
+          <div
+            style={{ fontFamily: fontMono }}
+            className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-lg bg-[#ea580c]/15 border border-[#ea580c]/40 text-[#fb923c] text-sm font-bold tracking-widest uppercase"
+          >
+            <Sparkles className="w-4 h-4" />
+            Detrás de Escena · Cómo se Construyó
+          </div>
+          <h2 className="text-[64px] font-extrabold tracking-tight leading-none text-[#f8fafc]">
+            Ingeniería <span className="text-[#ea580c]">en Código</span> con Antigravity IDE
+          </h2>
+        </div>
+
+        <div
+          style={{ fontFamily: fontMono }}
+          className="px-5 py-3 rounded-xl bg-[#0f172a] border border-[#334155] text-base text-[#cbd5e1] flex items-center gap-3"
+        >
+          <span className="w-2.5 h-2.5 rounded-full bg-[#10b981]" />
+          <span>100% Ejecutable en Navegador · Sin Backend Pesado</span>
+        </div>
+      </div>
+
+      {/* Pipeline de 3 Pilares con foco secuencial */}
+      <div className="relative grid grid-cols-3 gap-12 items-stretch my-auto py-8">
+        {pillars.map((pillar, i) => {
+          const cardEnter = spring({
+            frame,
+            fps,
+            delay: pillar.enterDelay,
+            config: { damping: 20, stiffness: 160 },
+          });
+          const isFocused = activeStage === pillar.idx;
+          const focusStart = pillar.idx === 0 ? 0 : pillar.idx === 1 ? Math.floor(d * 0.38) : Math.floor(d * 0.68);
+          const pop = isFocused
+            ? spring({ frame: Math.max(0, frame - focusStart), fps, config: { damping: 18, stiffness: 170 } })
+            : 0;
+          const cardScale = isFocused ? interpolate(pop, [0, 1], [1.0, 1.045]) : 0.96;
+          const Icon = pillar.icon;
+
+          return (
+            <div key={pillar.title} className="relative flex items-stretch">
+              <div
+                style={{
+                  backgroundColor: isFocused ? '#111c33' : '#0f172a',
+                  borderColor: isFocused ? pillar.color : '#334155',
+                  boxShadow: isFocused
+                    ? `0 24px 56px rgba(2, 6, 23, 0.8), 0 0 0 1px ${pillar.color}44`
+                    : '0 16px 32px rgba(2, 6, 23, 0.45)',
+                  opacity: interpolate(cardEnter, [0, 1], [0, isFocused ? 1 : 0.68]),
+                  translate: `0px ${interpolate(cardEnter, [0, 1], [32, 0])}px`,
+                  scale: `${cardScale}`,
+                }}
+                className="w-full rounded-3xl border-2 p-8 flex flex-col justify-between space-y-6"
+              >
+                <div className="space-y-5">
+                  <div className="flex items-center justify-between gap-3">
+                    <span
+                      style={{
+                        fontFamily: fontMono,
+                        color: pillar.color,
+                        backgroundColor: `${pillar.color}1a`,
+                        borderColor: `${pillar.color}55`,
+                      }}
+                      className="px-3 py-1 rounded-lg border text-xs font-extrabold tracking-wider"
+                    >
+                      {pillar.badge}
+                    </span>
+                    <div
+                      style={{
+                        backgroundColor: `${pillar.color}22`,
+                        borderColor: `${pillar.color}66`,
+                      }}
+                      className="w-12 h-12 rounded-2xl border flex items-center justify-center shrink-0"
+                    >
+                      <Icon className="w-6 h-6" style={{ color: pillar.color }} />
+                    </div>
+                  </div>
+
+                  <div>
+                    <h3 className="text-4xl font-extrabold text-[#f8fafc] tracking-tight">{pillar.title}</h3>
+                    <div style={{ color: pillar.color }} className="text-lg font-bold mt-1.5">
+                      {pillar.subtitle}
+                    </div>
+                  </div>
+
+                  <p className="text-xl text-[#cbd5e1] leading-relaxed">{pillar.desc}</p>
+                </div>
+
+                <div className="flex flex-wrap gap-2.5 pt-2 border-t border-[#1e293b]">
+                  {pillar.tags.map((tag) => (
+                    <span
+                      key={tag}
+                      style={{ fontFamily: fontMono }}
+                      className="px-3 py-1.5 rounded-lg bg-[#0b1220] border border-[#334155] text-sm font-semibold text-[#e2e8f0]"
+                    >
+                      {tag}
+                    </span>
+                  ))}
+                </div>
+              </div>
+
+              {i < pillars.length - 1 && (
+                <div className="absolute -right-9 top-1/2 -translate-y-1/2 z-10 w-6 h-6 rounded-full bg-[#1e293b] border border-[#475569] flex items-center justify-center">
+                  <ArrowRight className="w-4 h-4 text-[#94a3b8]" />
+                </div>
+              )}
+            </div>
+          );
+        })}
+      </div>
+
+      {/* Barra inferior de síntesis */}
+      <div
+        style={{
+          opacity: enter,
+          backgroundColor: '#0f172a',
+          borderColor: '#334155',
+        }}
+        className="relative rounded-2xl border px-8 py-5 flex items-center justify-between"
+      >
+        <div className="flex items-center gap-4">
+          <CheckCircle2 className="w-7 h-7 text-[#10b981] shrink-0" />
+          <span className="text-xl font-semibold text-[#e2e8f0]">
+            Desde el modelo CAD hasta este video de presentación: todo construido de extremo a extremo con código verificable.
+          </span>
+        </div>
+        <span style={{ fontFamily: fontMono }} className="text-base font-bold text-[#fb923c] whitespace-nowrap">
+          Antigravity IDE + React + Three.js
+        </span>
+      </div>
+    </div>
+  );
+};
+
+export const Scene7Overlay: React.FC<SceneOverlayProps> = ({ fontSans, fontMono }) => {
+  const frame = useCurrentFrame();
+  const { fps } = useVideoConfig();
 
   const enter = spring({ frame, fps, config: { damping: 200 } });
   const leakAlpha = interpolate(frame, [0, 60, 140], [0.28, 0.18, 0.1], {
@@ -613,8 +822,8 @@ export const Scene6Overlay: React.FC<SceneOverlayProps> = ({ fontSans, fontMono 
   });
   const items = [
     { icon: Layers, title: 'Interfaz CAD Web', desc: 'React + Vite + Three.js en tiempo real', color: '#ea580c' },
-    { icon: Crosshair, title: 'Cinemática Directa e Inversa', desc: 'Resolución precisa y manejo de singularidades', color: '#38bdf8' },
-    { icon: ShieldCheck, title: 'Validación Física y Pruebas', desc: 'Límites de colisión, torque real y 144 pruebas IK/FK', color: '#10b981' },
+    { icon: Crosshair, title: 'Cinemática y Seguridad', desc: 'FK/IK sin NaN, límites de mesa y torque J2', color: '#38bdf8' },
+    { icon: Sparkles, title: 'Construido con Antigravity IDE', desc: 'Arquitectura modular verificada y lista para usar', color: '#10b981' },
   ];
 
   return (
@@ -628,8 +837,7 @@ export const Scene6Overlay: React.FC<SceneOverlayProps> = ({ fontSans, fontMono 
         className="absolute inset-0 pointer-events-none"
       />
 
-      <Interactive.Div
-        name="Outro Header"
+      <div
         style={{
           opacity: enter,
           translate: `0px ${interpolate(enter, [0, 1], [-24, 0])}px`,
@@ -642,7 +850,7 @@ export const Scene6Overlay: React.FC<SceneOverlayProps> = ({ fontSans, fontMono 
         <h2 className="text-[84px] font-extrabold text-[#f8fafc] leading-none">
           Robo<span className="text-[#ea580c]">Kinetic</span> 3D
         </h2>
-      </Interactive.Div>
+      </div>
 
       <div className="relative grid grid-cols-3 gap-7">
         {items.map((item, idx) => {
@@ -656,7 +864,7 @@ export const Scene6Overlay: React.FC<SceneOverlayProps> = ({ fontSans, fontMono 
                 opacity: itemSpring,
                 translate: `0px ${interpolate(itemSpring, [0, 1], [36, 0])}px`,
               }}
-              className="rounded-2xl border-2 p-7 text-[#f8fafc] space-y-3 shadow-2xl"
+              className="rounded-2xl border-2 p-7 text-[#f8fafc] space-y-3"
             >
               <div
                 style={{ backgroundColor: `${item.color}22`, borderColor: `${item.color}66` }}

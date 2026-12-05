@@ -6,76 +6,89 @@ from pathlib import Path
 import edge_tts
 
 VOICE = "es-MX-JorgeNeural"
-RATE = "+3%"
+RATE = "+2%"
 FPS = 30
 
 SCENES = [
     {
         "id": "scene1",
-        "title": "Intro",
-        "paddingAfterSec": 1.2,
+        "title": "Intro y Propuesta",
+        "paddingAfterSec": 1.0,
         "text": (
-            "¿Alguna vez te preguntaste cómo piensa y se mueve un brazo robótico industrial "
-            "antes de dar un solo paso? Normalmente, estudiar robótica requiere equipos costosos "
-            "o programas complejos. Por eso nació RoboKinetic 3D: un laboratorio virtual completo "
-            "directamente en el navegador, diseñado para ver la ingeniería en movimiento."
+            "¿Te imaginas dominar un brazo robótico industrial sin necesitar hardware costoso "
+            "ni correr riesgos en un taller? Así nace RoboKinetic 3D: un simulador interactivo "
+            "que corre directamente en tu navegador web y une geometría tridimensional, "
+            "matemática en tiempo real y seguridad física."
         ),
     },
     {
         "id": "scene2",
-        "title": "Modelo 3D y Cinemática Directa",
-        "paddingAfterSec": 1.2,
+        "title": "Modelo CAD y Cinemática Directa",
+        "paddingAfterSec": 1.0,
         "text": (
-            "Todo comenzó con una idea sencilla: unir las matemáticas con la visualización en tiempo real. "
-            "Construimos un brazo articulado de tres grados de libertad: la base que gira sobre la mesa, "
-            "el hombro que eleva el brazo principal y el codo que extiende el antebrazo. "
-            "Cada ángulo que mueves calcula al instante las coordenadas reales en el espacio "
-            "y proyecta sus líneas guía directamente sobre el suelo."
+            "Para hacer posible esta experiencia, el primer paso fue construir un brazo "
+            "con volumen industrial realista y darle movimiento preciso. Mediante deslizadores "
+            "en tiempo real controlamos sus tres grados de libertad: la rotación en la base J1, "
+            "la elevación del hombro J2 y la extensión del codo J3. Al instante, el motor "
+            "calcula la cinemática directa y proyecta sobre la mesa la posición exacta X, Y y Z de la pinza."
         ),
     },
     {
         "id": "scene3",
-        "title": "Control Cartesiano e Inversa",
-        "paddingAfterSec": 1.2,
+        "title": "Cinemática Inversa y Alcance",
+        "paddingAfterSec": 1.0,
         "text": (
-            "Mover motor por motor es útil para entender la mecánica, pero en la práctica necesitas precisión directa. "
-            "Así integramos el control por coordenadas cartesianas. Solo escribes el punto exacto al que quieres llegar "
-            "y el sistema calcula la postura más segura, manteniendo el codo elevado para no rozar la mesa. "
-            "Y si un punto queda fuera de alcance, lo rechaza al instante sin fallos."
+            "Sin embargo, ajustar ángulo por ángulo resulta lento cuando solo quieres "
+            "llevar la pinza hacia un punto específico. Ahí es donde entra la cinemática inversa: "
+            "simplemente indicamos una coordenada objetivo y el sistema resuelve automáticamente "
+            "los ángulos necesarios, manteniendo una postura segura de codo arriba. "
+            "Y si alguien solicita un destino fuera de alcance, el motor lo detecta y lo rechaza al instante sin generar errores."
         ),
     },
     {
         "id": "scene4",
-        "title": "Rutina Pick and Place",
-        "paddingAfterSec": 1.2,
+        "title": "Automatización Pick & Place",
+        "paddingAfterSec": 1.0,
         "text": (
-            "Con el movimiento dominado, dimos el paso hacia la automatización con una rutina completa de carga y descarga. "
-            "Una máquina de estados de diez pasos coordina todo el recorrido: el brazo se aproxima a la zona de carga, "
-            "abre la pinza articulada, sujeta el cubo metálico, lo eleva con suavidad sobre el pedestal "
-            "y lo deposita con precisión en la zona de destino."
+            "Una vez resuelta la precisión en cualquier coordenada, el siguiente paso fue "
+            "integrar estos cálculos en una tarea industrial completa. En la rutina Pick and Place "
+            "de diez pasos, el brazo se aproxima a la zona de carga, abre la pinza, sujeta el cubo de aluminio, "
+            "lo transporta con suavidad sobre el pedestal y lo deposita con exactitud en la zona de descarga "
+            "antes de regresar a su posición inicial."
         ),
     },
     {
         "id": "scene5",
         "title": "Seguridad Física y Torque Realista",
-        "paddingAfterSec": 1.2,
+        "paddingAfterSec": 1.0,
         "text": (
-            "Para que el simulador se comporte como un equipo real, agregamos protecciones físicas. "
-            "El brazo respeta los topes de sus motores y se detiene justo en el borde si intenta cruzar la mesa o el pedestal central. "
-            "Además, implementamos un cálculo realista de fuerza en el hombro que suma el peso de los brazos, "
-            "la pinza y la carga del cubo únicamente cuando está sujeto. "
-            "Si el esfuerzo supera el límite seguro, el indicador cambia a rojo y el motor se ilumina advirtiendo la sobrecarga."
+            "Claro que automatizar movimientos sin respetar las leyes físicas puede dañar un equipo real. "
+            "Por eso incorporamos dos capas activas de protección: un límite geométrico que impide colisionar "
+            "contra la mesa de trabajo, y un cálculo dinámico del torque en el hombro J2 que combina el peso del brazo, "
+            "la distancia horizontal de palanca y la masa del cubo, alertando al instante ante cualquier sobrecarga."
         ),
     },
     {
         "id": "scene6",
-        "title": "Resultado Final y Cierre",
+        "title": "Cómo se Construyó · Antigravity IDE",
+        "paddingAfterSec": 1.0,
+        "text": (
+            "Ahora bien, ¿cómo cobró vida todo este entorno de manera tan precisa? "
+            "El desarrollo completo fue impulsado con Antigravity IDE, que nos permitió orquestar "
+            "pieza por pieza la arquitectura del código, el rediseño tridimensional del robot "
+            "y su verificación continua. La escena 3D e interfaz corren directo en tu navegador con React y Three.js, "
+            "apoyadas por un núcleo matemático modular en JavaScript que garantiza respuestas deterministas "
+            "sin instalaciones ni servidores pesados."
+        ),
+    },
+    {
+        "id": "scene7",
+        "title": "Proyecto Completado",
         "paddingAfterSec": 2.0,
         "text": (
-            "Todo este motor matemático fue verificado con pruebas automáticas de precisión "
-            "y empaquetado en una interfaz limpia con React, Vite y Three.js. "
-            "RoboKinetic 3D transforma ecuaciones abstractas en una herramienta visual, precisa "
-            "y lista para explorar la robótica industrial desde cualquier pantalla."
+            "Así, uniendo diseño CAD en el navegador, matemática rigurosa e ingeniería asistida "
+            "en Antigravity IDE, RoboKinetic 3D queda consolidado como una herramienta terminada, "
+            "confiable y visualmente clara para explorar la robótica industrial desde cualquier computadora."
         ),
     },
 ]

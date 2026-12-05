@@ -3,9 +3,9 @@ import timingData from './narrationTiming.json';
 export const VIDEO_FPS = timingData.fps;
 export const VIDEO_WIDTH = 1920;
 export const VIDEO_HEIGHT = 1080;
-export const TRANSITION_FRAMES = 15; // 0.5s cross-fade entre escenas
+export const TRANSITION_FRAMES = 18; // 0.6s transición limpia entre escenas
 
-export type SceneId = 'scene1' | 'scene2' | 'scene3' | 'scene4' | 'scene5' | 'scene6';
+export type SceneId = 'scene1' | 'scene2' | 'scene3' | 'scene4' | 'scene5' | 'scene6' | 'scene7';
 
 export interface SceneWindow {
   id: SceneId;
@@ -17,7 +17,7 @@ export interface SceneWindow {
   endFrame: number;
 }
 
-const orderedIds: SceneId[] = ['scene1', 'scene2', 'scene3', 'scene4', 'scene5', 'scene6'];
+const orderedIds: SceneId[] = ['scene1', 'scene2', 'scene3', 'scene4', 'scene5', 'scene6', 'scene7'];
 
 function buildTimeline(): { scenes: Record<SceneId, SceneWindow>; order: SceneWindow[]; totalFrames: number } {
   const scenes = {} as Record<SceneId, SceneWindow>;

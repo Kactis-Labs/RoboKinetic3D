@@ -184,6 +184,7 @@ export function getRobotChoreographyAtFrame(globalFrame: number): RobotFrameStat
   const s4 = TIMELINE.scenes.scene4;
   const s5 = TIMELINE.scenes.scene5;
   const s6 = TIMELINE.scenes.scene6;
+  const s7 = TIMELINE.scenes.scene7;
 
   let t1 = 0;
   let t2 = 100;
@@ -430,25 +431,41 @@ export function getRobotChoreographyAtFrame(globalFrame: number): RobotFrameStat
       cameraPos = interpVec3(f, d * 0.64, d * 0.88, [5.4, 2.9, 5.2], [1.85, 1.15, 2.15]);
       cameraTarget = interpVec3(f, d * 0.64, d * 0.88, [1.1, 0.8, 0], [-0.1, 0.65, 0]);
     }
-  } else {
-    // ================= SCENE 6: PULL-BACK HERO FINALE =================
+  } else if (globalFrame < s7.startFrame) {
+    // ================= SCENE 6: ARQUITECTURA 2D (ANTIGRAVITY IDE) — POSE PREPARADA PARA CIERRE =================
     activeSceneId = 'scene6';
     const f = globalFrame - s6.startFrame;
     const d = s6.durationInFrames;
     sceneLocalFrame = f;
     sceneDurationFrames = d;
 
-    t1 = interpSeg(f, 0, d * 0.45, ikOverloadPose.theta1Deg, 22);
-    t2 = interpSeg(f, 0, d * 0.45, ikOverloadPose.theta2Deg, 58);
-    t3 = interpSeg(f, 0, d * 0.45, ikOverloadPose.theta3Deg, -62);
+    t1 = interpSeg(f, 0, d * 0.35, ikOverloadPose.theta1Deg, 22);
+    t2 = interpSeg(f, 0, d * 0.35, ikOverloadPose.theta2Deg, 58);
+    t3 = interpSeg(f, 0, d * 0.35, ikOverloadPose.theta3Deg, -62);
+    grip = 14;
+    payloadMass = 2.0;
+    cubeLocation = 'place';
+    cameraPos = [3.2, 1.6, 3.2];
+    cameraTarget = [0, 0.85, 0];
+  } else {
+    // ================= SCENE 7: PULL-BACK HERO FINALE =================
+    activeSceneId = 'scene7';
+    const f = globalFrame - s7.startFrame;
+    const d = s7.durationInFrames;
+    sceneLocalFrame = f;
+    sceneDurationFrames = d;
+
+    t1 = interpSeg(f, 0, d * 0.5, 22, 30);
+    t2 = interpSeg(f, 0, d * 0.5, 58, 54);
+    t3 = interpSeg(f, 0, d * 0.5, -62, -56);
     grip = 14;
     payloadMass = 2.0;
     cubeLocation = 'place';
 
-    const orbit = interpolate(f, [0, d], [0.85, 1.32], { easing: ease });
-    const camR = interpSeg(f, 0, d, 3.2, 7.6);
-    cameraPos = [Math.cos(orbit) * camR, interpSeg(f, 0, d, 1.6, 4.3), Math.sin(orbit) * camR];
-    cameraTarget = interpVec3(f, 0, d * 0.4, [-0.1, 0.65, 0], [0, 0.9, 0]);
+    const orbit = interpolate(f, [0, d], [0.78, 1.32], { easing: ease });
+    const camR = interpSeg(f, 0, d, 3.4, 7.6);
+    cameraPos = [Math.cos(orbit) * camR, interpSeg(f, 0, d, 1.75, 4.3), Math.sin(orbit) * camR];
+    cameraTarget = interpVec3(f, 0, d * 0.4, [0, 0.85, 0], [0, 0.9, 0]);
   }
 
   const telemetry = getKinematicsTelemetry({

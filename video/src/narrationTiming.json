@@ -3,53 +3,61 @@
   "voice": "es-MX-JorgeNeural",
   "scenes": {
     "scene1": {
-      "title": "Intro",
+      "title": "Intro y Propuesta",
       "audioFile": "audio/scene1.mp3",
-      "audioDurationSec": 20.616,
+      "audioDurationSec": 17.952,
       "leadInFrames": 15,
-      "durationSec": 22.316,
-      "durationInFrames": 669
+      "durationSec": 19.452,
+      "durationInFrames": 584
     },
     "scene2": {
-      "title": "Modelo 3D y Cinemática Directa",
+      "title": "Modelo CAD y Cinemática Directa",
       "audioFile": "audio/scene2.mp3",
-      "audioDurationSec": 23.808,
+      "audioDurationSec": 28.104,
       "leadInFrames": 15,
-      "durationSec": 25.508,
-      "durationInFrames": 765
+      "durationSec": 29.604,
+      "durationInFrames": 888
     },
     "scene3": {
-      "title": "Control Cartesiano e Inversa",
+      "title": "Cinemática Inversa y Alcance",
       "audioFile": "audio/scene3.mp3",
-      "audioDurationSec": 24.096,
+      "audioDurationSec": 26.784,
       "leadInFrames": 15,
-      "durationSec": 25.796,
-      "durationInFrames": 774
+      "durationSec": 28.284,
+      "durationInFrames": 849
     },
     "scene4": {
-      "title": "Rutina Pick and Place",
+      "title": "Automatización Pick & Place",
       "audioFile": "audio/scene4.mp3",
-      "audioDurationSec": 21.408,
+      "audioDurationSec": 23.568,
       "leadInFrames": 15,
-      "durationSec": 23.108,
-      "durationInFrames": 693
+      "durationSec": 25.068,
+      "durationInFrames": 752
     },
     "scene5": {
       "title": "Seguridad Física y Torque Realista",
       "audioFile": "audio/scene5.mp3",
-      "audioDurationSec": 29.976,
+      "audioDurationSec": 23.976,
       "leadInFrames": 15,
-      "durationSec": 31.676,
-      "durationInFrames": 950
+      "durationSec": 25.476,
+      "durationInFrames": 764
     },
     "scene6": {
-      "title": "Resultado Final y Cierre",
+      "title": "Cómo se Construyó · Antigravity IDE",
       "audioFile": "audio/scene6.mp3",
-      "audioDurationSec": 18.432,
+      "audioDurationSec": 29.832,
       "leadInFrames": 15,
-      "durationSec": 20.932,
-      "durationInFrames": 628
+      "durationSec": 31.332,
+      "durationInFrames": 940
+    },
+    "scene7": {
+      "title": "Proyecto Completado",
+      "audioFile": "audio/scene7.mp3",
+      "audioDurationSec": 16.536,
+      "leadInFrames": 15,
+      "durationSec": 19.036,
+      "durationInFrames": 571
     }
   },
-  "totalEstimatedSec": 149.34
+  "totalEstimatedSec": 178.25
 }

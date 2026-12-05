@@ -17,6 +17,7 @@ import {
   Scene4Overlay,
   Scene5Overlay,
   Scene6Overlay,
+  Scene7Overlay,
 } from './components/SceneOverlays';
 
 const { fontFamily: fontSans } = loadInter('normal', {
@@ -39,6 +40,8 @@ const getSceneTransition = (index: number): TransitionPresentation<Record<string
       return wipe({ direction: 'from-bottom' }) as unknown as TransitionPresentation<Record<string, unknown>>;
     case 3:
       return slide({ direction: 'from-left' }) as unknown as TransitionPresentation<Record<string, unknown>>;
+    case 4:
+      return wipe({ direction: 'from-right' }) as unknown as TransitionPresentation<Record<string, unknown>>;
     default:
       return fade() as unknown as TransitionPresentation<Record<string, unknown>>;
   }
@@ -75,6 +78,8 @@ const renderSceneOverlay = (win: SceneWindow) => {
       return <Scene5Overlay startFrame={win.startFrame} fontSans={fontSans} fontMono={fontMono} />;
     case 'scene6':
       return <Scene6Overlay startFrame={win.startFrame} fontSans={fontSans} fontMono={fontMono} />;
+    case 'scene7':
+      return <Scene7Overlay startFrame={win.startFrame} fontSans={fontSans} fontMono={fontMono} />;
     default:
       return null;
   }
@@ -84,6 +89,7 @@ export const RoboKineticPresentation: React.FC = () => {
   const s2d = TIMELINE.scenes.scene2.durationInFrames;
   const s3d = TIMELINE.scenes.scene3.durationInFrames;
   const s4d = TIMELINE.scenes.scene4.durationInFrames;
+  const s6d = TIMELINE.scenes.scene6.durationInFrames;
 
   return (
     <AbsoluteFill className="bg-[#0f172a] overflow-hidden">
@@ -92,7 +98,7 @@ export const RoboKineticPresentation: React.FC = () => {
         <PersistentRobotStage />
       </AbsoluteFill>
 
-      {/* Capas HUD, narración, SFX y transiciones con motionBlur */}
+      {/* Capas HUD, narración, SFX y transiciones limpias GPU (sin HtmlInCanvas motionBlur para evitar parpadeos sobre WebGL) */}
       <AbsoluteFill>
         <TransitionSeries>
           {TIMELINE.order.map((win, idx) => (
@@ -146,6 +152,18 @@ export const RoboKineticPresentation: React.FC = () => {
                   </Sequence>
                 )}
 
+                {/* SFX de cambio de pilar arquitectónico en Escena 6 */}
+                {win.id === 'scene6' && (
+                  <>
+                    <Sequence name="SFX Stack Web" from={Math.floor(s6d * 0.38)} durationInFrames={18} layout="none">
+                      <Audio src={staticFile('sfx/switch.wav')} volume={0.14} />
+                    </Sequence>
+                    <Sequence name="SFX Stack Math" from={Math.floor(s6d * 0.68)} durationInFrames={18} layout="none">
+                      <Audio src={staticFile('sfx/switch.wav')} volume={0.14} />
+                    </Sequence>
+                  </>
+                )}
+
                 {renderSceneOverlay(win)}
               </TransitionSeries.Sequence>
 
@@ -156,7 +174,6 @@ export const RoboKineticPresentation: React.FC = () => {
                     config: { damping: 200 },
                     durationInFrames: TRANSITION_FRAMES,
                   })}
-                  motionBlur={{ shutterAngle: 180, samples: 6 }}
                 />
               )}
             </React.Fragment>
