@@ -257,11 +257,11 @@ export default function Viewport3D({
     spriteUpdaterRef.current = updateSprites;
 
     // =========================================================================
-    // 2. CONSTRUCCIÓN VOLUMÉTRICA DEL ROBOT ARTICULADO (MODELO INDUSTRIAL DETALLADO)
+    // 2. CONSTRUCCIÓN VOLUMÉTRICA DEL ROBOT ARTICULADO (PALETA INDUSTRIAL KUKA)
     // =========================================================================
-    // Eslabones y carcasas esculpidas en Azul Industrial Satinado con juntas en Grafito Oscuro
-    const matArm1 = new THREE.MeshStandardMaterial({ color: 0x2b6fd6, roughness: 0.30, metalness: 0.35 });
-    const matArm2 = new THREE.MeshStandardMaterial({ color: 0x2b6fd6, roughness: 0.30, metalness: 0.35 });
+    // Eslabones y carcasas esculpidas en Naranja KUKA característico (RAL 2004) con juntas en Grafito Oscuro
+    const matArm1 = new THREE.MeshStandardMaterial({ color: 0xeb5b00, roughness: 0.28, metalness: 0.35 });
+    const matArm2 = new THREE.MeshStandardMaterial({ color: 0xeb5b00, roughness: 0.28, metalness: 0.35 });
     const matAccent = new THREE.MeshStandardMaterial({ color: 0x1e242d, roughness: 0.38, metalness: 0.72 }); // Refuerzos / cubiertas oscuras
     // Base y carcasas de fundición en grafito oscuro / antracita industrial
     const matBase = new THREE.MeshStandardMaterial({ color: 0x1b2028, roughness: 0.42, metalness: 0.68 });
@@ -613,57 +613,40 @@ export default function Viewport3D({
 
     link2MeshRef.current = link2Group;
 
-    // E) Efector Final y Muñeca Articulada (Módulos estilo J4/J5/J6 + Gripper de 2 Dedos)
+    // E) Efector Final Industrial: Brida de Muñeca ISO + Gripper Articulado de 2 Dedos
+    // Montado directamente al final del antebrazo L2 sin ejes adicionales no funcionales.
     // El Tool Center Point (TCP) se mantiene exactamente en X = 0.55 dentro de tcpGroup (cota L2 exacta).
     const tcpGroup = new THREE.Group();
     tcpGroup.position.set(0.90, 0, 0); // Se ajusta dinámicamente a L2 - 0.55
     elbowPivot.add(tcpGroup);
     tcpMarkerRef.current = tcpGroup;
 
-    // Módulo de junta intermedia en antebrazo (estilo J4 de la referencia, sin distorsión al escalar L2)
-    const j4Drum = createServoModel('J4_WRIST_ROT', 0.25, 0.13, false);
-    j4Drum.rotation.y = Math.PI / 2;
-    j4Drum.position.set(-0.20, 0, 0);
-    tcpGroup.add(j4Drum);
+    // Collarín cónico de transición entre el antebrazo esculpido y la brida ISO
+    const wristCollarGeo = new THREE.CylinderGeometry(0.135, 0.12, 0.06, 28);
+    wristCollarGeo.rotateZ(Math.PI / 2);
+    const wristCollar = new THREE.Mesh(wristCollarGeo, matArm2);
+    wristCollar.position.set(0.0, 0, 0);
+    wristCollar.castShadow = true;
+    tcpGroup.add(wristCollar);
 
-    // Puente esculpido entre J4 y muñeca J5
-    const wristBridgeGeo = new THREE.BoxGeometry(0.19, 0.15, 0.16);
-    const wristBridge = new THREE.Mesh(wristBridgeGeo, matArm2);
-    wristBridge.position.set(-0.10, 0, 0);
-    wristBridge.castShadow = true;
-    tcpGroup.add(wristBridge);
-
-    // Módulo de muñeca J5 con tapas negras atornilladas
-    const j5Drum = createServoModel('J5_WRIST_PITCH', 0.22, 0.115, false);
-    j5Drum.rotation.y = Math.PI / 2;
-    j5Drum.position.set(0.0, 0, 0);
-    tcpGroup.add(j5Drum);
-
-    // 1. Brida de Muñeca estilo J6 (Flange rotatorio con pernos)
-    const wristFlangeGeo = new THREE.CylinderGeometry(0.135, 0.15, 0.08, 32);
+    // 1. Brida de Muñeca (Flange de acople ISO en aleación maquinada con pernos)
+    const wristFlangeGeo = new THREE.CylinderGeometry(0.16, 0.18, 0.075, 32);
     wristFlangeGeo.rotateZ(Math.PI / 2);
     const wristFlange = new THREE.Mesh(wristFlangeGeo, matServoCap);
-    wristFlange.position.set(0.06, 0, 0);
+    wristFlange.position.set(0.055, 0, 0);
     wristFlange.castShadow = true;
     tcpGroup.add(wristFlange);
 
-    // Aro azul de unión hacia brida J6
-    const wristCollarGeo = new THREE.CylinderGeometry(0.115, 0.125, 0.04, 28);
-    wristCollarGeo.rotateZ(Math.PI / 2);
-    const wristCollar = new THREE.Mesh(wristCollarGeo, matArm2);
-    wristCollar.position.set(0.02, 0, 0);
-    tcpGroup.add(wristCollar);
-
     // Pernos perimetrales en la brida de la muñeca
-    const boltCircleRadius = 0.11;
+    const boltCircleRadius = 0.13;
     for (let b = 0; b < 8; b++) {
       const bAng = (b / 8) * Math.PI * 2;
       const boltMesh = new THREE.Mesh(
-        new THREE.CylinderGeometry(0.012, 0.012, 0.02, 8),
+        new THREE.CylinderGeometry(0.014, 0.014, 0.02, 8),
         matServoHorn
       );
       boltMesh.rotateZ(Math.PI / 2);
-      boltMesh.position.set(0.095, Math.sin(bAng) * boltCircleRadius, Math.cos(bAng) * boltCircleRadius);
+      boltMesh.position.set(0.09, Math.sin(bAng) * boltCircleRadius, Math.cos(bAng) * boltCircleRadius);
       tcpGroup.add(boltMesh);
     }
 
@@ -1115,8 +1098,8 @@ export default function Viewport3D({
       }
 
       if (materialsRef.current.matBase) materialsRef.current.matBase.color.setHex(0x1b2028);
-      if (materialsRef.current.matArm1) materialsRef.current.matArm1.color.setHex(0x2b6fd6);
-      if (materialsRef.current.matArm2) materialsRef.current.matArm2.color.setHex(0x2b6fd6);
+      if (materialsRef.current.matArm1) materialsRef.current.matArm1.color.setHex(0xeb5b00);
+      if (materialsRef.current.matArm2) materialsRef.current.matArm2.color.setHex(0xeb5b00);
       if (materialsRef.current.matGripperBody) materialsRef.current.matGripperBody.color.setHex(0x1c2028);
       if (materialsRef.current.matGripperAccent) materialsRef.current.matGripperAccent.color.setHex(0x272c35);
     } else {
@@ -1139,8 +1122,8 @@ export default function Viewport3D({
       }
 
       if (materialsRef.current.matBase) materialsRef.current.matBase.color.setHex(0x222936);
-      if (materialsRef.current.matArm1) materialsRef.current.matArm1.color.setHex(0x2b6fd6);
-      if (materialsRef.current.matArm2) materialsRef.current.matArm2.color.setHex(0x2b6fd6);
+      if (materialsRef.current.matArm1) materialsRef.current.matArm1.color.setHex(0xeb5b00);
+      if (materialsRef.current.matArm2) materialsRef.current.matArm2.color.setHex(0xeb5b00);
       if (materialsRef.current.matGripperBody) materialsRef.current.matGripperBody.color.setHex(0x272c35);
       if (materialsRef.current.matGripperAccent) materialsRef.current.matGripperAccent.color.setHex(0x333b47);
     }
