@@ -257,22 +257,22 @@ export default function Viewport3D({
     spriteUpdaterRef.current = updateSprites;
 
     // =========================================================================
-    // 2. CONSTRUCCIÓN DETALLADA DEL ROBOT ARTICULADO (PALETA INDUSTRIAL KUKA)
+    // 2. CONSTRUCCIÓN VOLUMÉTRICA DEL ROBOT ARTICULADO (MODELO INDUSTRIAL DETALLADO)
     // =========================================================================
-    // Eslabones y estructura principal en Naranja KUKA característico (RAL 2004)
-    const matArm1 = new THREE.MeshStandardMaterial({ color: 0xeb5b00, roughness: 0.28, metalness: 0.35 });
-    const matArm2 = new THREE.MeshStandardMaterial({ color: 0xeb5b00, roughness: 0.28, metalness: 0.35 });
-    const matAccent = new THREE.MeshStandardMaterial({ color: 0x27272a, roughness: 0.35, metalness: 0.8 }); // Grafito oscuro en refuerzos
+    // Eslabones y carcasas esculpidas en Azul Industrial Satinado con juntas en Grafito Oscuro
+    const matArm1 = new THREE.MeshStandardMaterial({ color: 0x2b6fd6, roughness: 0.30, metalness: 0.35 });
+    const matArm2 = new THREE.MeshStandardMaterial({ color: 0x2b6fd6, roughness: 0.30, metalness: 0.35 });
+    const matAccent = new THREE.MeshStandardMaterial({ color: 0x1e242d, roughness: 0.38, metalness: 0.72 }); // Refuerzos / cubiertas oscuras
     // Base y carcasas de fundición en grafito oscuro / antracita industrial
-    const matBase = new THREE.MeshStandardMaterial({ color: 0x1f242d, roughness: 0.40, metalness: 0.70 });
-    const matServoBody = new THREE.MeshStandardMaterial({ color: 0x181b22, roughness: 0.30, metalness: 0.85 });
+    const matBase = new THREE.MeshStandardMaterial({ color: 0x1b2028, roughness: 0.42, metalness: 0.68 });
+    const matServoBody = new THREE.MeshStandardMaterial({ color: 0x161920, roughness: 0.32, metalness: 0.82 });
     const matServoJ2Body = matServoBody.clone();
-    const matServoCap = new THREE.MeshStandardMaterial({ color: 0x3f4654, roughness: 0.25, metalness: 0.85 });
-    const matServoHorn = new THREE.MeshStandardMaterial({ color: 0x475569, roughness: 0.30, metalness: 0.80 }); // Acero maquinado / titanio
+    const matServoCap = new THREE.MeshStandardMaterial({ color: 0x2b313d, roughness: 0.28, metalness: 0.82 });
+    const matServoHorn = new THREE.MeshStandardMaterial({ color: 0x94a3b8, roughness: 0.25, metalness: 0.88 }); // Acero maquinado / pernos
     // Efector Final: Pinza / Gripper en Grafito Oscuro integral
-    const matGripperBody = new THREE.MeshStandardMaterial({ color: 0x1c2028, roughness: 0.35, metalness: 0.85 }); // Carcasa grafito oscuro
-    const matGripperAccent = new THREE.MeshStandardMaterial({ color: 0x272c35, roughness: 0.35, metalness: 0.80 }); // Mordazas en grafito
-    const matGripperPad = new THREE.MeshStandardMaterial({ color: 0x090d16, roughness: 0.90, metalness: 0.10 }); // Goma negra de fricción
+    const matGripperBody = new THREE.MeshStandardMaterial({ color: 0x1c2028, roughness: 0.35, metalness: 0.85 });
+    const matGripperAccent = new THREE.MeshStandardMaterial({ color: 0x272c35, roughness: 0.35, metalness: 0.80 });
+    const matGripperPad = new THREE.MeshStandardMaterial({ color: 0x090d16, roughness: 0.90, metalness: 0.10 });
 
     materialsRef.current = {
       matBase,
@@ -289,230 +289,381 @@ export default function Viewport3D({
     };
 
     /**
-     * Función generadora de Servomotores Físicos Robóticos
-     * @param {string} labelName - Nombre para identificar el actuador
-     * @param {number} length - Longitud del cuerpo del servo
-     * @param {number} radius - Radio del cilindro/eje del servo
-     * @param {boolean} isVertical - Orientación vertical u horizontal
-     * @param {THREE.Material} [customBodyMat] - Material dedicado opcional
+     * Genera tapas circulares atornilladas estilo servomotor industrial (con aro de 8 pernos)
+     */
+    const createBoltedJointCap = (radius = 0.18, thickness = 0.04, boltCount = 8, bodyMat = matServoBody) => {
+      const capGroup = new THREE.Group();
+
+      const outerRingGeo = new THREE.CylinderGeometry(radius, radius * 1.03, thickness, 32);
+      outerRingGeo.rotateX(Math.PI / 2);
+      const outerRing = new THREE.Mesh(outerRingGeo, bodyMat);
+      outerRing.castShadow = true;
+      outerRing.receiveShadow = true;
+      capGroup.add(outerRing);
+
+      const innerDiskGeo = new THREE.CylinderGeometry(radius * 0.72, radius * 0.72, thickness + 0.014, 28);
+      innerDiskGeo.rotateX(Math.PI / 2);
+      const innerDisk = new THREE.Mesh(innerDiskGeo, matServoCap);
+      innerDisk.castShadow = true;
+      capGroup.add(innerDisk);
+
+      const centerHubGeo = new THREE.CylinderGeometry(radius * 0.36, radius * 0.36, thickness + 0.022, 24);
+      centerHubGeo.rotateX(Math.PI / 2);
+      const centerHub = new THREE.Mesh(centerHubGeo, bodyMat);
+      capGroup.add(centerHub);
+
+      const boltGeo = new THREE.CylinderGeometry(radius * 0.065, radius * 0.065, thickness + 0.02, 8);
+      boltGeo.rotateX(Math.PI / 2);
+      const boltR = radius * 0.86;
+      for (let i = 0; i < boltCount; i++) {
+        const ang = (i / boltCount) * Math.PI * 2;
+        const bolt = new THREE.Mesh(boltGeo, matServoHorn);
+        bolt.position.set(Math.cos(ang) * boltR, Math.sin(ang) * boltR, 0);
+        capGroup.add(bolt);
+      }
+
+      return capGroup;
+    };
+
+    /**
+     * Función generadora de Servomotores / Tambores Articulares Industriales
      */
     const createServoModel = (labelName, length = 0.36, radius = 0.16, isVertical = false, customBodyMat = null) => {
       const servoGroup = new THREE.Group();
+      const bodyMat = customBodyMat || matServoBody;
 
-      // Carcasa principal cilíndrica/prismática
-      const bodyGeo = new THREE.CylinderGeometry(radius, radius, length, 28);
+      // Carcasa principal cilíndrica
+      const bodyGeo = new THREE.CylinderGeometry(radius, radius, length, 32);
       if (!isVertical) bodyGeo.rotateZ(Math.PI / 2);
-      const body = new THREE.Mesh(bodyGeo, customBodyMat || matServoBody);
+      const body = new THREE.Mesh(bodyGeo, bodyMat);
       body.castShadow = true;
       body.receiveShadow = true;
       servoGroup.add(body);
 
-      // Aletas de refrigeración o tapas de aleación en extremos
-      const capGeo = new THREE.CylinderGeometry(radius * 1.06, radius * 1.06, length * 0.18, 28);
-      if (!isVertical) capGeo.rotateZ(Math.PI / 2);
-      const cap1 = new THREE.Mesh(capGeo, matServoCap);
-      const cap2 = new THREE.Mesh(capGeo, matServoCap);
       if (isVertical) {
-        cap1.position.y = length * 0.42;
-        cap2.position.y = -length * 0.42;
+        const ringGeo = new THREE.CylinderGeometry(radius * 1.05, radius * 1.05, length * 0.22, 32);
+        const ringTop = new THREE.Mesh(ringGeo, matServoCap);
+        ringTop.position.y = length * 0.36;
+        servoGroup.add(ringTop);
       } else {
-        cap1.position.x = length * 0.42;
-        cap2.position.x = -length * 0.42;
-      }
-      servoGroup.add(cap1);
-      servoGroup.add(cap2);
+        // En juntas horizontales, alineamos la rotación local para que las tapas atornilladas miren a +-Z
+        const capFront = createBoltedJointCap(radius * 1.04, 0.036, 8, bodyMat);
+        capFront.rotation.y = Math.PI / 2;
+        capFront.position.x = length * 0.5;
+        servoGroup.add(capFront);
 
-      // Brida / Cuerno rotatorio con pernos (Servo Horn)
-      const hornGeo = new THREE.CylinderGeometry(radius * 0.82, radius * 0.82, 0.05, 24);
-      if (!isVertical) hornGeo.rotateZ(Math.PI / 2);
-      const horn = new THREE.Mesh(hornGeo, matServoHorn);
-      if (isVertical) {
-        horn.position.y = length * 0.52;
-      } else {
-        horn.position.x = length * 0.52;
-      }
-      servoGroup.add(horn);
-
-      // Detalles de pernos perimetrales en la brida
-      const boltCount = 6;
-      for (let i = 0; i < boltCount; i++) {
-        const boltGeo = new THREE.CylinderGeometry(0.015, 0.015, 0.02, 8);
-        const bolt = new THREE.Mesh(boltGeo, matServoCap);
-        const ang = (i / boltCount) * Math.PI * 2;
-        const bRad = radius * 0.58;
-        if (isVertical) {
-          bolt.position.set(Math.cos(ang) * bRad, length * 0.55, Math.sin(ang) * bRad);
-        } else {
-          bolt.position.set(length * 0.55, Math.cos(ang) * bRad, Math.sin(ang) * bRad);
-          bolt.rotateZ(Math.PI / 2);
-        }
-        servoGroup.add(bolt);
+        const capBack = createBoltedJointCap(radius * 1.04, 0.036, 8, bodyMat);
+        capBack.rotation.y = -Math.PI / 2;
+        capBack.position.x = -length * 0.5;
+        servoGroup.add(capBack);
       }
 
       return servoGroup;
     };
 
-    // A) Base Fija al suelo (Pedestal con anclajes)
+    // A) Base Fija al suelo (Placa cuadrada biselada con 4 pernos + Pedestal escalonado J1)
     const basePedestal = new THREE.Group();
-    const pedestalGeo = new THREE.CylinderGeometry(0.75, 0.88, 0.22, 36);
-    const pedestalMesh = new THREE.Mesh(pedestalGeo, matBase);
-    pedestalMesh.position.y = 0.11;
-    pedestalMesh.castShadow = true;
-    pedestalMesh.receiveShadow = true;
-    basePedestal.add(pedestalMesh);
 
-    // Servomotor J1 (Base - Vertical)
-    const servoJ1 = createServoModel('J1_BASE', 0.28, 0.32, true);
-    servoJ1.position.y = 0.26;
+    // Placa cuadrada biselada (1.16m x 1.16m -> radio diagonal 0.82m < 0.88m pedestalRadius)
+    const baseSquareShape = new THREE.Shape();
+    const hs = 0.56;
+    const cr = 0.08;
+    baseSquareShape.moveTo(-hs + cr, -hs);
+    baseSquareShape.lineTo(hs - cr, -hs);
+    baseSquareShape.quadraticCurveTo(hs, -hs, hs, -hs + cr);
+    baseSquareShape.lineTo(hs, hs - cr);
+    baseSquareShape.quadraticCurveTo(hs, hs, hs - cr, hs);
+    baseSquareShape.lineTo(-hs + cr, hs);
+    baseSquareShape.quadraticCurveTo(-hs, hs, -hs, hs - cr);
+    baseSquareShape.lineTo(-hs, -hs + cr);
+    baseSquareShape.quadraticCurveTo(-hs, -hs, -hs + cr, -hs);
+
+    const basePlateGeo = new THREE.ExtrudeGeometry(baseSquareShape, {
+      depth: 0.065,
+      bevelEnabled: true,
+      bevelThickness: 0.018,
+      bevelSize: 0.018,
+      bevelSegments: 2,
+    });
+    basePlateGeo.rotateX(Math.PI / 2);
+    const basePlate = new THREE.Mesh(basePlateGeo, matBase);
+    basePlate.position.y = 0.085;
+    basePlate.castShadow = true;
+    basePlate.receiveShadow = true;
+    basePedestal.add(basePlate);
+
+    // 4 pernos de anclaje en las esquinas de la placa base
+    const anchorOffsets = [
+      [-0.45, -0.45],
+      [0.45, -0.45],
+      [-0.45, 0.45],
+      [0.45, 0.45],
+    ];
+    anchorOffsets.forEach(([ax, az]) => {
+      const washer = new THREE.Mesh(new THREE.CylinderGeometry(0.052, 0.055, 0.018, 16), matServoCap);
+      washer.position.set(ax, 0.105, az);
+      basePedestal.add(washer);
+      const bolt = new THREE.Mesh(new THREE.CylinderGeometry(0.03, 0.03, 0.036, 6), matServoHorn);
+      bolt.position.set(ax, 0.12, az);
+      basePedestal.add(bolt);
+    });
+
+    // Zócalo escalonado de fundición + tambor J1
+    const lowerPlinthGeo = new THREE.CylinderGeometry(0.47, 0.53, 0.11, 36);
+    const lowerPlinth = new THREE.Mesh(lowerPlinthGeo, matBase);
+    lowerPlinth.position.y = 0.14;
+    lowerPlinth.castShadow = true;
+    lowerPlinth.receiveShadow = true;
+    basePedestal.add(lowerPlinth);
+
+    const servoJ1 = createServoModel('J1_BASE', 0.19, 0.42, true);
+    servoJ1.position.y = 0.28;
     basePedestal.add(servoJ1);
 
     scene.add(basePedestal);
     robotRootRef.current = basePedestal;
 
-    // B) Torreta Giratoria (J1 Yaw: rota en Y según theta1)
+    // B) Torreta Giratoria (J1 Yaw: rota en Y según theta1, base en Y = 0.38m)
     const turntableGroup = new THREE.Group();
     turntableGroup.position.y = 0.38;
     scene.add(turntableGroup);
     turntableGroupRef.current = turntableGroup;
 
-    // Plato giratorio superior
-    const turntableGeo = new THREE.CylinderGeometry(0.52, 0.56, 0.12, 36);
-    const turntableMesh = new THREE.Mesh(turntableGeo, matServoCap);
-    turntableMesh.position.y = 0.06;
-    turntableMesh.castShadow = true;
-    turntableGroup.add(turntableMesh);
+    // Collarín azul giratorio con aro inferior de pernos
+    const turretCollarGeo = new THREE.CylinderGeometry(0.36, 0.40, 0.09, 36);
+    const turretCollar = new THREE.Mesh(turretCollarGeo, matArm1);
+    turretCollar.position.y = 0.045;
+    turretCollar.castShadow = true;
+    turretCollar.receiveShadow = true;
+    turntableGroup.add(turretCollar);
 
-    // Orejetas verticales de soporte del hombro (Twin Brackets en Naranja KUKA)
-    const bracketWidth = 0.12;
-    const bracketHeight = 0.24;
-    const bracketGeo = new THREE.BoxGeometry(0.32, bracketHeight, bracketWidth);
-    const bracketLeft = new THREE.Mesh(bracketGeo, matArm1);
-    bracketLeft.position.set(0, bracketHeight * 0.5, 0.24);
-    bracketLeft.castShadow = true;
-    turntableGroup.add(bracketLeft);
+    for (let i = 0; i < 10; i++) {
+      const ang = (i / 10) * Math.PI * 2;
+      const tb = new THREE.Mesh(new THREE.CylinderGeometry(0.015, 0.015, 0.02, 8), matServoHorn);
+      tb.position.set(Math.cos(ang) * 0.36, 0.095, Math.sin(ang) * 0.36);
+      turntableGroup.add(tb);
+    }
 
-    const bracketRight = new THREE.Mesh(bracketGeo, matArm1);
-    bracketRight.position.set(0, bracketHeight * 0.5, -0.24);
-    bracketRight.castShadow = true;
-    turntableGroup.add(bracketRight);
+    // Horquilla esculpida bilateral de soporte del hombro (sube por fuera de L₁ hasta Y = 0.22m = hBase)
+    const uprightShape = new THREE.Shape();
+    uprightShape.moveTo(-0.23, 0.04);
+    uprightShape.lineTo(0.23, 0.04);
+    uprightShape.lineTo(0.20, 0.22);
+    uprightShape.absarc(0, 0.22, 0.20, 0, Math.PI, false);
+    uprightShape.lineTo(-0.23, 0.04);
 
-    // Servomotor J2 (Hombro - Montado horizontalmente entre las orejetas)
-    const servoJ2 = createServoModel('J2_SHOULDER', 0.44, 0.18, false, matServoJ2Body);
-    servoJ2.position.set(0, 0.22, 0); // Eje a altura hBase = 0.60m desde el suelo (0.38 + 0.22 = 0.60m)
+    const uprightGeo = new THREE.ExtrudeGeometry(uprightShape, {
+      depth: 0.07,
+      bevelEnabled: true,
+      bevelThickness: 0.015,
+      bevelSize: 0.015,
+      bevelSegments: 3,
+    });
+    uprightGeo.translate(0, 0, -0.035);
+
+    const uprightLeft = new THREE.Mesh(uprightGeo, matArm1);
+    uprightLeft.position.set(0, 0.01, 0.185);
+    uprightLeft.castShadow = true;
+    uprightLeft.receiveShadow = true;
+    turntableGroup.add(uprightLeft);
+
+    const uprightRight = new THREE.Mesh(uprightGeo, matArm1);
+    uprightRight.position.set(0, 0.01, -0.185);
+    uprightRight.castShadow = true;
+    uprightRight.receiveShadow = true;
+    turntableGroup.add(uprightRight);
+
+    // Puente trasero oscuro de rigidez en la base de la torreta (bajo el pivote J2)
+    const turretBackMesh = new THREE.Mesh(new THREE.BoxGeometry(0.18, 0.11, 0.27), matAccent);
+    turretBackMesh.position.set(-0.14, 0.10, 0);
+    turretBackMesh.castShadow = true;
+    turntableGroup.add(turretBackMesh);
+
+    // Servomotor J2 (Hombro - Montado horizontalmente con tapas atornilladas externas en +-Z)
+    const servoJ2 = createServoModel('J2_SHOULDER', 0.50, 0.21, false, matServoJ2Body);
+    servoJ2.rotation.y = Math.PI / 2;
+    servoJ2.position.set(0, 0.22, 0); // Altura exacta hBase = 0.60m (0.38 + 0.22)
     turntableGroup.add(servoJ2);
 
-    // Anillo indicador 3D de sobrecarga térmica/mecánica en el servo J2
-    const overloadRingGeo = new THREE.TorusGeometry(0.195, 0.018, 12, 32);
+    // Anillos indicadores 3D de sobrecarga térmica/mecánica en ambas caras de J2
+    const overloadRingGroup = new THREE.Group();
+    const overloadRingGeo = new THREE.TorusGeometry(0.225, 0.02, 12, 36);
     overloadRingGeo.rotateY(Math.PI / 2);
     const overloadRingMat = new THREE.MeshStandardMaterial({
       color: 0xef4444,
       emissive: 0xef4444,
-      emissiveIntensity: 1.1,
+      emissiveIntensity: 1.15,
       roughness: 0.2,
       metalness: 0.3,
     });
-    const overloadRing = new THREE.Mesh(overloadRingGeo, overloadRingMat);
-    overloadRing.position.set(0, 0, 0);
-    overloadRing.visible = false;
-    servoJ2.add(overloadRing);
-    overloadRingRef.current = overloadRing;
+    const overloadRingFront = new THREE.Mesh(overloadRingGeo, overloadRingMat);
+    overloadRingFront.position.set(0.25, 0, 0);
+    overloadRingGroup.add(overloadRingFront);
+    const overloadRingBack = new THREE.Mesh(overloadRingGeo, overloadRingMat);
+    overloadRingBack.position.set(-0.25, 0, 0);
+    overloadRingGroup.add(overloadRingBack);
+    overloadRingGroup.visible = false;
+    servoJ2.add(overloadRingGroup);
+    overloadRingRef.current = overloadRingGroup;
 
     // C) PIVOTE DEL HOMBRO (J2 Pitch: rota en Z local según theta2)
-    // El eje del hombro se ubica exactamente a altura hBase (0.60m desde el suelo)
-    // Dentro de turntableGroup (Y=0.38), hBase corresponde a 0.60 - 0.38 = 0.22m
     const shoulderPivot = new THREE.Group();
     shoulderPivot.position.set(0, 0.22, 0); // Coincide exactamente con hBase y el eje del servo J2
     turntableGroup.add(shoulderPivot);
     shoulderPivotRef.current = shoulderPivot;
 
-    // Disco de acople del hombro al eslabón 1
-    const shoulderDiscGeo = new THREE.CylinderGeometry(0.2, 0.2, 0.08, 28);
-    shoulderDiscGeo.rotateZ(Math.PI / 2);
-    const shoulderDisc = new THREE.Mesh(shoulderDiscGeo, matServoHorn);
-    shoulderPivot.add(shoulderDisc);
-
-    // Eslabón 1 (Brazo / Húmero - Longitud L1)
-    // Orientado a lo largo del eje local X
+    // Eslabón 1 (Brazo / Húmero - Longitud normalizada 1.0m escalada por L1)
     const link1Group = new THREE.Group();
     shoulderPivot.add(link1Group);
 
-    // Viga principal doble tubo de aleación
-    const tubeGeo = new THREE.CylinderGeometry(0.065, 0.065, 1, 24);
-    tubeGeo.rotateZ(-Math.PI / 2);
-    tubeGeo.translate(0.5, 0, 0);
+    // Carcasa principal esculpida y ahusada (con holgura limpia entre la horquilla de J2)
+    const link1Shape = new THREE.Shape();
+    link1Shape.moveTo(-0.02, -0.16);
+    link1Shape.lineTo(0.18, -0.155);
+    link1Shape.lineTo(0.86, -0.115);
+    link1Shape.lineTo(1.02, -0.12);
+    link1Shape.lineTo(1.02, 0.12);
+    link1Shape.lineTo(0.86, 0.115);
+    link1Shape.lineTo(0.18, 0.155);
+    link1Shape.lineTo(-0.02, 0.16);
+    link1Shape.closePath();
 
-    const tube1 = new THREE.Mesh(tubeGeo, matArm1);
-    tube1.position.z = 0.09;
-    tube1.castShadow = true;
-    link1Group.add(tube1);
+    const link1BodyGeo = new THREE.ExtrudeGeometry(link1Shape, {
+      depth: 0.20,
+      bevelEnabled: true,
+      bevelThickness: 0.025,
+      bevelSize: 0.022,
+      bevelSegments: 3,
+    });
+    link1BodyGeo.translate(0, 0, -0.10);
+    const link1Body = new THREE.Mesh(link1BodyGeo, matArm1);
+    link1Body.castShadow = true;
+    link1Body.receiveShadow = true;
+    link1Group.add(link1Body);
 
-    const tube2 = new THREE.Mesh(tubeGeo, matArm1);
-    tube2.position.z = -0.09;
-    tube2.castShadow = true;
-    link1Group.add(tube2);
+    // Nervaduras laterales esculpidas (después del yoke de J2 para evitar intersecciones)
+    const ribGeo = new THREE.BoxGeometry(0.58, 0.14, 0.285);
+    const ribMesh = new THREE.Mesh(ribGeo, matArm1);
+    ribMesh.position.set(0.52, 0, 0);
+    ribMesh.castShadow = true;
+    link1Group.add(ribMesh);
 
-    // Refuerzos transversales en el eslabón 1
-    const crossBarGeo = new THREE.BoxGeometry(0.04, 0.08, 0.22);
-    const crossBar1 = new THREE.Mesh(crossBarGeo, matAccent);
-    crossBar1.position.x = 0.35;
-    link1Group.add(crossBar1);
-    const crossBar2 = new THREE.Mesh(crossBarGeo, matAccent);
-    crossBar2.position.x = 0.7;
-    link1Group.add(crossBar2);
+    // Cubierta dorsal oscura de servicio / canalización de cables en L1
+    const cover1Geo = new THREE.BoxGeometry(0.54, 0.036, 0.13);
+    const cover1 = new THREE.Mesh(cover1Geo, matAccent);
+    cover1.position.set(0.50, 0.145, 0);
+    cover1.rotation.z = -0.06;
+    link1Group.add(cover1);
 
     link1MeshRef.current = link1Group;
 
-    // D) PIVOTE DEL CODO (J3 Pitch: rota en Z local según theta3)
-    // Ubicado al final del eslabón 1 (en X = L1)
+    // D) PIVOTE DEL CODO (J3 Pitch: rota en Z local según theta3, en X = L1)
     const elbowPivot = new THREE.Group();
-    elbowPivot.position.set(1.8, 0, 0); // Se ajusta dinámicamente con L1
+    elbowPivot.position.set(1.75, 0, 0); // Se ajusta dinámicamente con L1
     shoulderPivot.add(elbowPivot);
     elbowPivotRef.current = elbowPivot;
 
-    // Servomotor J3 (Codo - Integrado en el extremo de L1)
-    const servoJ3 = createServoModel('J3_ELBOW', 0.38, 0.15, false);
+    // Tambor robusto del Codo J3 con grandes tapas negras atornilladas
+    const servoJ3 = createServoModel('J3_ELBOW', 0.36, 0.19, false);
+    servoJ3.rotation.y = Math.PI / 2;
     elbowPivot.add(servoJ3);
 
-    // Eslabón 2 (Antebrazo - Longitud L2)
-    // Orientado a lo largo del eje local X
+    // Carcasa envolvente del codo en azul industrial
+    const elbowHousingGeo = new THREE.CylinderGeometry(0.175, 0.175, 0.27, 28);
+    elbowHousingGeo.rotateX(Math.PI / 2);
+    const elbowHousing = new THREE.Mesh(elbowHousingGeo, matArm2);
+    elbowHousing.castShadow = true;
+    elbowPivot.add(elbowHousing);
+
+    // Eslabón 2 (Antebrazo - Longitud normalizada 1.0m escalada por L2 - 0.55)
     const link2Group = new THREE.Group();
     elbowPivot.add(link2Group);
 
-    const link2TubeGeo = new THREE.CylinderGeometry(0.05, 0.06, 1, 24);
-    link2TubeGeo.rotateZ(-Math.PI / 2);
-    link2TubeGeo.translate(0.5, 0, 0);
-    const link2Tube = new THREE.Mesh(link2TubeGeo, matArm2);
-    link2Tube.castShadow = true;
-    link2Group.add(link2Tube);
+    // Antebrazo ahusado volumétrico con biselado suave
+    const link2Shape = new THREE.Shape();
+    link2Shape.moveTo(0.0, -0.135);
+    link2Shape.lineTo(0.24, -0.125);
+    link2Shape.lineTo(0.85, -0.088);
+    link2Shape.lineTo(1.02, -0.085);
+    link2Shape.lineTo(1.02, 0.085);
+    link2Shape.lineTo(0.85, 0.088);
+    link2Shape.lineTo(0.24, 0.125);
+    link2Shape.lineTo(0.0, 0.135);
+    link2Shape.closePath();
+
+    const link2BodyGeo = new THREE.ExtrudeGeometry(link2Shape, {
+      depth: 0.16,
+      bevelEnabled: true,
+      bevelThickness: 0.024,
+      bevelSize: 0.02,
+      bevelSegments: 3,
+    });
+    link2BodyGeo.translate(0, 0, -0.08);
+    const link2Body = new THREE.Mesh(link2BodyGeo, matArm2);
+    link2Body.castShadow = true;
+    link2Body.receiveShadow = true;
+    link2Group.add(link2Body);
+
+    // Tapa técnica superior oscura en antebrazo
+    const cover2Geo = new THREE.BoxGeometry(0.55, 0.032, 0.11);
+    const cover2 = new THREE.Mesh(cover2Geo, matAccent);
+    cover2.position.set(0.48, 0.112, 0);
+    cover2.rotation.z = -0.055;
+    link2Group.add(cover2);
 
     link2MeshRef.current = link2Group;
 
-    // E) Efector Final Industrial: Gripper Robótico Articulado de 2 Dedos (Montaje Lineal en Antebrazo)
-    // Montado longitudinalmente al final de L2 en prolongación natural del antebrazo.
-    // El Tool Center Point (TCP) se ubica exactamente en la cota cinemática L2.
+    // E) Efector Final y Muñeca Articulada (Módulos estilo J4/J5/J6 + Gripper de 2 Dedos)
+    // El Tool Center Point (TCP) se mantiene exactamente en X = 0.55 dentro de tcpGroup (cota L2 exacta).
     const tcpGroup = new THREE.Group();
-    tcpGroup.position.set(1.0, 0, 0); // Se ajusta dinámicamente con L2 (en L2 - 0.55)
+    tcpGroup.position.set(0.90, 0, 0); // Se ajusta dinámicamente a L2 - 0.55
     elbowPivot.add(tcpGroup);
     tcpMarkerRef.current = tcpGroup;
 
-    // 1. Brida de Muñeca (Flange de acople ISO en aleación pulida)
-    const wristFlangeGeo = new THREE.CylinderGeometry(0.18, 0.20, 0.08, 32);
+    // Módulo de junta intermedia en antebrazo (estilo J4 de la referencia, sin distorsión al escalar L2)
+    const j4Drum = createServoModel('J4_WRIST_ROT', 0.25, 0.13, false);
+    j4Drum.rotation.y = Math.PI / 2;
+    j4Drum.position.set(-0.20, 0, 0);
+    tcpGroup.add(j4Drum);
+
+    // Puente esculpido entre J4 y muñeca J5
+    const wristBridgeGeo = new THREE.BoxGeometry(0.19, 0.15, 0.16);
+    const wristBridge = new THREE.Mesh(wristBridgeGeo, matArm2);
+    wristBridge.position.set(-0.10, 0, 0);
+    wristBridge.castShadow = true;
+    tcpGroup.add(wristBridge);
+
+    // Módulo de muñeca J5 con tapas negras atornilladas
+    const j5Drum = createServoModel('J5_WRIST_PITCH', 0.22, 0.115, false);
+    j5Drum.rotation.y = Math.PI / 2;
+    j5Drum.position.set(0.0, 0, 0);
+    tcpGroup.add(j5Drum);
+
+    // 1. Brida de Muñeca estilo J6 (Flange rotatorio con pernos)
+    const wristFlangeGeo = new THREE.CylinderGeometry(0.135, 0.15, 0.08, 32);
     wristFlangeGeo.rotateZ(Math.PI / 2);
     const wristFlange = new THREE.Mesh(wristFlangeGeo, matServoCap);
-    wristFlange.position.set(0.04, 0, 0);
+    wristFlange.position.set(0.06, 0, 0);
     wristFlange.castShadow = true;
     tcpGroup.add(wristFlange);
 
+    // Aro azul de unión hacia brida J6
+    const wristCollarGeo = new THREE.CylinderGeometry(0.115, 0.125, 0.04, 28);
+    wristCollarGeo.rotateZ(Math.PI / 2);
+    const wristCollar = new THREE.Mesh(wristCollarGeo, matArm2);
+    wristCollar.position.set(0.02, 0, 0);
+    tcpGroup.add(wristCollar);
+
     // Pernos perimetrales en la brida de la muñeca
-    const boltCircleRadius = 0.15;
-    for (let b = 0; b < 6; b++) {
-      const bAng = (b / 6) * Math.PI * 2;
+    const boltCircleRadius = 0.11;
+    for (let b = 0; b < 8; b++) {
+      const bAng = (b / 8) * Math.PI * 2;
       const boltMesh = new THREE.Mesh(
-        new THREE.CylinderGeometry(0.018, 0.018, 0.02, 8),
+        new THREE.CylinderGeometry(0.012, 0.012, 0.02, 8),
         matServoHorn
       );
       boltMesh.rotateZ(Math.PI / 2);
-      boltMesh.position.set(0.04, Math.sin(bAng) * boltCircleRadius, Math.cos(bAng) * boltCircleRadius);
+      boltMesh.position.set(0.095, Math.sin(bAng) * boltCircleRadius, Math.cos(bAng) * boltCircleRadius);
       tcpGroup.add(boltMesh);
     }
 
@@ -963,9 +1114,9 @@ export default function Viewport3D({
         groundTriangleRef.current.material.opacity = 0.16;
       }
 
-      if (materialsRef.current.matBase) materialsRef.current.matBase.color.setHex(0x1f242d);
-      if (materialsRef.current.matArm1) materialsRef.current.matArm1.color.setHex(0xeb5b00);
-      if (materialsRef.current.matArm2) materialsRef.current.matArm2.color.setHex(0xeb5b00);
+      if (materialsRef.current.matBase) materialsRef.current.matBase.color.setHex(0x1b2028);
+      if (materialsRef.current.matArm1) materialsRef.current.matArm1.color.setHex(0x2b6fd6);
+      if (materialsRef.current.matArm2) materialsRef.current.matArm2.color.setHex(0x2b6fd6);
       if (materialsRef.current.matGripperBody) materialsRef.current.matGripperBody.color.setHex(0x1c2028);
       if (materialsRef.current.matGripperAccent) materialsRef.current.matGripperAccent.color.setHex(0x272c35);
     } else {
@@ -987,9 +1138,9 @@ export default function Viewport3D({
         groundTriangleRef.current.material.opacity = 0.14;
       }
 
-      if (materialsRef.current.matBase) materialsRef.current.matBase.color.setHex(0x334155);
-      if (materialsRef.current.matArm1) materialsRef.current.matArm1.color.setHex(0xeb5b00);
-      if (materialsRef.current.matArm2) materialsRef.current.matArm2.color.setHex(0xeb5b00);
+      if (materialsRef.current.matBase) materialsRef.current.matBase.color.setHex(0x222936);
+      if (materialsRef.current.matArm1) materialsRef.current.matArm1.color.setHex(0x2b6fd6);
+      if (materialsRef.current.matArm2) materialsRef.current.matArm2.color.setHex(0x2b6fd6);
       if (materialsRef.current.matGripperBody) materialsRef.current.matGripperBody.color.setHex(0x272c35);
       if (materialsRef.current.matGripperAccent) materialsRef.current.matGripperAccent.color.setHex(0x333b47);
     }

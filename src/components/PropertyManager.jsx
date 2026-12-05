@@ -149,17 +149,17 @@ export default function PropertyManager({
   const torqueTheme =
     torque?.level === 'red'
       ? {
-          badge: 'bg-[#ef4444]/15 text-[#ef4444] border-[#ef4444]/40',
-          bar: 'bg-[#ef4444]',
-          text: isDark ? 'text-[#f87171]' : 'text-[#dc2626]',
-        }
+        badge: 'bg-[#ef4444]/15 text-[#ef4444] border-[#ef4444]/40',
+        bar: 'bg-[#ef4444]',
+        text: isDark ? 'text-[#f87171]' : 'text-[#dc2626]',
+      }
       : torque?.level === 'amber'
-      ? {
+        ? {
           badge: 'bg-[#f59e0b]/15 text-[#f59e0b] border-[#f59e0b]/40',
           bar: 'bg-[#f59e0b]',
           text: isDark ? 'text-[#fbbf24]' : 'text-[#d97706]',
         }
-      : {
+        : {
           badge: 'bg-[#10b981]/15 text-[#10b981] border-[#10b981]/40',
           bar: 'bg-[#10b981]',
           text: isDark ? 'text-[#34d399]' : 'text-[#059669]',
@@ -169,15 +169,13 @@ export default function PropertyManager({
 
   return (
     <aside
-      className={`${
-        mobileTab === 'split'
+      className={`${mobileTab === 'split'
           ? 'flex-1 min-h-0 flex flex-col overflow-hidden md:flex-none'
           : mobileTab === '3d'
-          ? 'hidden md:flex md:flex-col md:flex-none'
-          : 'hidden md:flex md:flex-col md:flex-none'
-      } w-full md:w-[275px] lg:w-[290px] md:h-full border-r md:shrink-0 transition-colors select-none text-xs font-sans ${
-        isDark ? 'bg-[#182234] border-[#334155] text-[#F8FAFC]' : 'bg-[#f8fafc] border-[#CBD5E1] text-[#0F172A]'
-      }`}
+            ? 'hidden md:flex md:flex-col md:flex-none'
+            : 'hidden md:flex md:flex-col md:flex-none'
+        } w-full md:w-[275px] lg:w-[290px] md:h-full border-r md:shrink-0 transition-colors select-none text-xs font-sans ${isDark ? 'bg-[#182234] border-[#334155] text-[#F8FAFC]' : 'bg-[#f8fafc] border-[#CBD5E1] text-[#0F172A]'
+        }`}
     >
       {/* Encabezado compacto */}
       <div className={`px-3 py-2 border-b flex items-center justify-between shrink-0 ${colors.headerBg}`}>
@@ -201,15 +199,14 @@ export default function PropertyManager({
               <span>Rutina Pick & Place</span>
             </div>
             <span
-              className={`font-mono text-[9px] px-1.5 py-0.2 rounded font-bold uppercase ${
-                routineStatus === 'RUNNING'
+              className={`font-mono text-[9px] px-1.5 py-0.2 rounded font-bold uppercase ${routineStatus === 'RUNNING'
                   ? 'bg-[#ea580c] text-white animate-pulse'
                   : routineStatus === 'COMPLETED'
-                  ? 'bg-[#10b981] text-white'
-                  : isDark
-                  ? 'bg-[#0f172a] text-[#94a3b8]'
-                  : 'bg-[#e2e8f0] text-[#475569]'
-              }`}
+                    ? 'bg-[#10b981] text-white'
+                    : isDark
+                      ? 'bg-[#0f172a] text-[#94a3b8]'
+                      : 'bg-[#e2e8f0] text-[#475569]'
+                }`}
             >
               {routineStatus === 'RUNNING' ? 'En Proceso' : routineStatus === 'COMPLETED' ? 'Listo' : 'Reposo'}
             </span>
@@ -241,9 +238,8 @@ export default function PropertyManager({
                 type="button"
                 onClick={onResetCube}
                 disabled={routineStatus === 'RUNNING'}
-                className={`flex-1 py-1 px-1.5 rounded border text-[10px] font-medium flex items-center justify-center gap-1 active:scale-95 disabled:opacity-50 ${
-                  isDark ? 'bg-[#0f172a] border-[#334155] text-[#cbd5e1] hover:text-white' : 'bg-[#f8fafc] border-[#cbd5e1] text-[#334155] hover:text-black'
-                }`}
+                className={`flex-1 py-1 px-1.5 rounded border text-[10px] font-medium flex items-center justify-center gap-1 active:scale-95 disabled:opacity-50 ${isDark ? 'bg-[#0f172a] border-[#334155] text-[#cbd5e1] hover:text-white' : 'bg-[#f8fafc] border-[#cbd5e1] text-[#334155] hover:text-black'
+                  }`}
                 title="Restablece el cubo en la Zona Pick"
               >
                 <RotateCcw className="w-2.5 h-2.5" />
@@ -251,15 +247,14 @@ export default function PropertyManager({
               </button>
 
               <div
-                className={`px-2 py-0.5 rounded border text-[10px] font-mono flex items-center gap-1 ${
-                  cubeLocation === 'gripped'
+                className={`px-2 py-0.5 rounded border text-[10px] font-mono flex items-center gap-1 ${cubeLocation === 'gripped'
                     ? 'bg-[#d97706]/15 border-[#d97706]/30 text-[#d97706] font-semibold'
                     : cubeLocation === 'place'
-                    ? 'bg-[#a855f7]/15 border-[#a855f7]/30 text-[#a855f7] font-semibold'
-                    : isDark
-                    ? 'bg-[#0f172a] border-[#334155] text-[#38bdf8]'
-                    : 'bg-[#f1f5f9] border-[#cbd5e1] text-[#0284c7]'
-                }`}
+                      ? 'bg-[#a855f7]/15 border-[#a855f7]/30 text-[#a855f7] font-semibold'
+                      : isDark
+                        ? 'bg-[#0f172a] border-[#334155] text-[#38bdf8]'
+                        : 'bg-[#f1f5f9] border-[#cbd5e1] text-[#0284c7]'
+                  }`}
               >
                 <span>Cubo:</span>
                 <span className="capitalize font-bold">{cubeLocation === 'gripped' ? 'Sujeto' : cubeLocation}</span>
@@ -355,11 +350,10 @@ export default function PropertyManager({
             {cartesianError && (
               <div
                 role="alert"
-                className={`p-1.5 rounded border text-[10px] flex items-start gap-1.5 leading-snug ${
-                  isDark
+                className={`p-1.5 rounded border text-[10px] flex items-start gap-1.5 leading-snug ${isDark
                     ? 'bg-[#7f1d1d]/30 border-[#ef4444]/50 text-[#fca5a5]'
                     : 'bg-[#fef2f2] border-[#ef4444]/40 text-[#b91c1c]'
-                }`}
+                  }`}
               >
                 <AlertTriangle className="w-3.5 h-3.5 shrink-0 mt-0.5 text-[#ef4444]" />
                 <span>{cartesianError}</span>
@@ -382,11 +376,10 @@ export default function PropertyManager({
               <span>Torque Hombro (J2)</span>
             </div>
             <span
-              className={`font-mono text-[10px] px-1.5 py-0.2 rounded font-bold ${
-                torque?.isOverloaded
+              className={`font-mono text-[10px] px-1.5 py-0.2 rounded font-bold ${torque?.isOverloaded
                   ? 'border-0 bg-[#ef4444] text-white'
                   : `border ${torqueTheme.badge}`
-              }`}
+                }`}
             >
               {torque ? `${torque.torqueNm.toFixed(1)} N·m` : '0.0 N·m'}
             </span>
@@ -420,13 +413,12 @@ export default function PropertyManager({
                 <span className="text-[11px] font-medium">Masa Cubo:</span>
                 <div className="flex items-center gap-1.5">
                   <span
-                    className={`text-[9px] font-mono px-1 rounded ${
-                      cubeLocation === 'gripped'
+                    className={`text-[9px] font-mono px-1 rounded ${cubeLocation === 'gripped'
                         ? 'bg-[#d97706]/20 text-[#fbbf24] font-semibold'
                         : isDark
-                        ? 'bg-[#0f172a] text-[#94a3b8]'
-                        : 'bg-[#e2e8f0] text-[#64748b]'
-                    }`}
+                          ? 'bg-[#0f172a] text-[#94a3b8]'
+                          : 'bg-[#e2e8f0] text-[#64748b]'
+                      }`}
                   >
                     {cubeLocation === 'gripped' ? 'Sujeto' : 'En reposo'}
                   </span>
@@ -491,11 +483,10 @@ export default function PropertyManager({
                 type="button"
                 onClick={() => setGripperAperture(0)}
                 disabled={routineStatus === 'RUNNING'}
-                className={`py-0.5 rounded text-[9px] font-medium border text-center transition-all ${
-                  gripperAperture <= 2
+                className={`py-0.5 rounded text-[9px] font-medium border text-center transition-all ${gripperAperture <= 2
                     ? 'bg-[#ea580c] text-white border-[#ea580c]'
                     : isDark ? 'bg-[#0f172a] border-[#334155] text-[#cbd5e1]' : 'bg-[#f8fafc] border-[#cbd5e1] text-[#334155]'
-                }`}
+                  }`}
               >
                 Cerrar (0)
               </button>
@@ -503,11 +494,10 @@ export default function PropertyManager({
                 type="button"
                 onClick={() => setGripperAperture(14)}
                 disabled={routineStatus === 'RUNNING'}
-                className={`py-0.5 rounded text-[9px] font-medium border text-center transition-all ${
-                  gripperAperture >= 12 && gripperAperture <= 16
+                className={`py-0.5 rounded text-[9px] font-medium border text-center transition-all ${gripperAperture >= 12 && gripperAperture <= 16
                     ? 'bg-[#ea580c] text-white border-[#ea580c]'
                     : isDark ? 'bg-[#0f172a] border-[#334155] text-[#cbd5e1]' : 'bg-[#f8fafc] border-[#cbd5e1] text-[#334155]'
-                }`}
+                  }`}
               >
                 Neutro (14)
               </button>
@@ -515,11 +505,10 @@ export default function PropertyManager({
                 type="button"
                 onClick={() => setGripperAperture(29)}
                 disabled={routineStatus === 'RUNNING'}
-                className={`py-0.5 rounded text-[9px] font-medium border text-center transition-all ${
-                  gripperAperture >= 28 && gripperAperture <= 30
+                className={`py-0.5 rounded text-[9px] font-medium border text-center transition-all ${gripperAperture >= 28 && gripperAperture <= 30
                     ? 'bg-[#ea580c] text-white border-[#ea580c]'
                     : isDark ? 'bg-[#0f172a] border-[#334155] text-[#cbd5e1]' : 'bg-[#f8fafc] border-[#cbd5e1] text-[#334155]'
-                }`}
+                  }`}
               >
                 Cubo (29)
               </button>
@@ -527,11 +516,10 @@ export default function PropertyManager({
                 type="button"
                 onClick={() => setGripperAperture(38)}
                 disabled={routineStatus === 'RUNNING'}
-                className={`py-0.5 rounded text-[9px] font-medium border text-center transition-all ${
-                  gripperAperture >= 36
+                className={`py-0.5 rounded text-[9px] font-medium border text-center transition-all ${gripperAperture >= 36
                     ? 'bg-[#ea580c] text-white border-[#ea580c]'
                     : isDark ? 'bg-[#0f172a] border-[#334155] text-[#cbd5e1]' : 'bg-[#f8fafc] border-[#cbd5e1] text-[#334155]'
-                }`}
+                  }`}
               >
                 Abrir (38)
               </button>
