@@ -1,8 +1,10 @@
 import React from 'react';
 import { AbsoluteFill, Sequence, staticFile, useCurrentFrame } from 'remotion';
 import { Audio } from '@remotion/media';
-import { TransitionSeries, linearTiming } from '@remotion/transitions';
+import { TransitionPresentation, TransitionSeries, springTiming } from '@remotion/transitions';
 import { fade } from '@remotion/transitions/fade';
+import { slide } from '@remotion/transitions/slide';
+import { wipe } from '@remotion/transitions/wipe';
 import { loadFont as loadInter } from '@remotion/google-fonts/Inter';
 import { loadFont as loadJetBrainsMono } from '@remotion/google-fonts/JetBrainsMono';
 import { getRobotChoreographyAtFrame } from './choreography';
@@ -26,6 +28,21 @@ const { fontFamily: fontMono } = loadJetBrainsMono('normal', {
   weights: ['500', '600', '700'],
   subsets: ['latin'],
 });
+
+const getSceneTransition = (index: number): TransitionPresentation<Record<string, unknown>> => {
+  switch (index) {
+    case 0:
+      return wipe({ direction: 'from-left' }) as unknown as TransitionPresentation<Record<string, unknown>>;
+    case 1:
+      return slide({ direction: 'from-right' }) as unknown as TransitionPresentation<Record<string, unknown>>;
+    case 2:
+      return wipe({ direction: 'from-bottom' }) as unknown as TransitionPresentation<Record<string, unknown>>;
+    case 3:
+      return slide({ direction: 'from-left' }) as unknown as TransitionPresentation<Record<string, unknown>>;
+    default:
+      return fade() as unknown as TransitionPresentation<Record<string, unknown>>;
+  }
+};
 
 export const RoboKineticPresentation: React.FC = () => {
   const frame = useCurrentFrame();
@@ -59,7 +76,7 @@ export const RoboKineticPresentation: React.FC = () => {
         <RobotStage3D state={state} />
       </AbsoluteFill>
 
-      {/* Capas de overlays HUD y pistas de narración sincronizadas */}
+      {/* Capas de overlays HUD y pistas de narración con transiciones orgánicas Remotion */}
       <AbsoluteFill>
         <TransitionSeries>
           {TIMELINE.order.map((win, idx) => (
@@ -72,8 +89,11 @@ export const RoboKineticPresentation: React.FC = () => {
               </TransitionSeries.Sequence>
               {idx < TIMELINE.order.length - 1 && (
                 <TransitionSeries.Transition
-                  presentation={fade()}
-                  timing={linearTiming({ durationInFrames: TRANSITION_FRAMES })}
+                  presentation={getSceneTransition(idx)}
+                  timing={springTiming({
+                    config: { damping: 200 },
+                    durationInFrames: TRANSITION_FRAMES,
+                  })}
                 />
               )}
             </React.Fragment>

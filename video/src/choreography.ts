@@ -1,6 +1,7 @@
 import { Easing, interpolate } from 'remotion';
 import {
   clampPoseToWorkspace,
+  forwardKinematics3DOF,
   getKinematicsTelemetry,
   inverseKinematics3DOF,
 } from '../../src/kinematics.js';
@@ -80,6 +81,8 @@ export interface RobotFrameState {
   pickPlaceStepIndex: number;
   pickPlaceStepName: string;
   activeSceneId: string;
+  sceneLocalFrame: number;
+  sceneDurationFrames: number;
   telemetry: KinematicsTelemetry;
 }
 
@@ -111,10 +114,9 @@ function interpVec3(
   ];
 }
 
-// Precompute Pick & Place 10 waypoints once using the real IK solver
 const L1_DEF = 1.75;
 const L2_DEF = 1.45;
-const H_BASE = 0.60;
+const H_BASE = 0.6;
 
 const ikPickHigh = inverseKinematics3DOF({
   targetX: PICK_ZONE.x,
@@ -166,11 +168,9 @@ export const PICK_PLACE_STEPS = [
   { name: 'Retorno a Posición Home', t1: 0, t2: 100, t3: -120, grip: 14, cube: 'place' as const, weight: 1.3 },
 ];
 
-// Scene 3 IK Targets
 const ikCart1 = inverseKinematics3DOF({ targetX: 1.95, targetY: 0.85, targetZ: 0.85, l1: L1_DEF, l2: L2_DEF, hBase: H_BASE, elbowConfig: 'up' });
-const ikCart2 = inverseKinematics3DOF({ targetX: 1.55, targetY: -1.20, targetZ: 0.55, l1: L1_DEF, l2: L2_DEF, hBase: H_BASE, elbowConfig: 'up' });
+const ikCart2 = inverseKinematics3DOF({ targetX: 1.55, targetY: -1.2, targetZ: 0.55, l1: L1_DEF, l2: L2_DEF, hBase: H_BASE, elbowConfig: 'up' });
 
-// Scene 5 Overload IK pose & table-clamped pose
 const ikOverloadPose = inverseKinematics3DOF({ targetX: 2.45, targetY: 0.65, targetZ: 0.85, l1: L1_DEF, l2: L2_DEF, hBase: H_BASE, elbowConfig: 'up' });
 const clampedTableEnd = clampPoseToWorkspace(
   { theta1Deg: 25, theta2Deg: -14, theta3Deg: -45, l1: L1_DEF, l2: L2_DEF, hBase: H_BASE },
@@ -189,8 +189,8 @@ export function getRobotChoreographyAtFrame(globalFrame: number): RobotFrameStat
   let t2 = 100;
   let t3 = -120;
   let grip = 14;
-  let l1 = L1_DEF;
-  let l2 = L2_DEF;
+  const l1 = L1_DEF;
+  const l2 = L2_DEF;
   let payloadMass = 2.0;
   let cubeLocation: 'pick' | 'gripped' | 'place' = 'pick';
   let cameraPos: [number, number, number] = [5.8, 4.4, 6.8];
@@ -202,101 +202,122 @@ export function getRobotChoreographyAtFrame(globalFrame: number): RobotFrameStat
   let pickPlaceStepIndex = 0;
   let pickPlaceStepName = PICK_PLACE_STEPS[0].name;
   let activeSceneId = 'scene1';
+  let sceneLocalFrame = 0;
+  let sceneDurationFrames = s1.durationInFrames;
 
   if (globalFrame < s2.startFrame) {
-    // ================= SCENE 1: INTRO & HERO ORBIT =================
+    // ================= SCENE 1: INTRO & HERO ZOOM =================
     activeSceneId = 'scene1';
     const f = globalFrame - s1.startFrame;
     const d = s1.durationInFrames;
+    sceneLocalFrame = f;
+    sceneDurationFrames = d;
 
     t1 = interpSeg(f, 0, d * 0.45, 0, 35) + (f > d * 0.45 ? interpSeg(f, d * 0.45, d, 0, -55) : 0);
     t2 = interpSeg(f, 0, d * 0.45, 100, 52) + (f > d * 0.45 ? interpSeg(f, d * 0.45, d, 0, 10) : 0);
     t3 = interpSeg(f, 0, d * 0.45, -120, -48) + (f > d * 0.45 ? interpSeg(f, d * 0.45, d, 0, -10) : 0);
     grip = interpSeg(f, d * 0.25, d * 0.55, 14, 28);
 
-    const orbitAngle = interpolate(f, [0, d], [0.85, 1.38], { easing: ease });
-    const camR = interpSeg(f, 0, d, 8.2, 7.2);
-    cameraPos = [Math.cos(orbitAngle) * camR, interpSeg(f, 0, d, 4.1, 4.5), Math.sin(orbitAngle) * camR];
-    cameraTarget = [0, 1.0, 0];
+    const orbitAngle = interpolate(f, [0, d], [0.82, 1.32], { easing: ease });
+    const camR = interpSeg(f, 0, d, 8.2, 5.8);
+    cameraPos = [Math.cos(orbitAngle) * camR, interpSeg(f, 0, d, 4.1, 3.2), Math.sin(orbitAngle) * camR];
+    cameraTarget = interpVec3(f, 0, d, [0, 0.95, 0], [-0.4, 0.95, 0]);
   } else if (globalFrame < s3.startFrame) {
-    // ================= SCENE 2: 3 DOF + FORWARD KINEMATICS =================
+    // ================= SCENE 2: ZOOM EN CADA ARTICULACIÓN (J1 -> J2 -> J3 -> PISO XYZ) =================
     activeSceneId = 'scene2';
     const f = globalFrame - s2.startFrame;
     const d = s2.durationInFrames;
+    sceneLocalFrame = f;
+    sceneDurationFrames = d;
 
-    // Smooth entry from Scene 1 end pose (-20, 62, -58)
-    // Phase A (0..30%): J1 Base rotation demo
-    // Phase B (30..58%): J2 Shoulder elevation demo
-    // Phase C (58..82%): J3 Elbow flexion demo
-    // Phase D (82..100%): Settle toward Cartesian entry pose
-    if (f < d * 0.30) {
-      t1 = interpSeg(f, 0, d * 0.14, -20, 55) + (f > d * 0.14 ? interpSeg(f, d * 0.14, d * 0.30, 0, -40) : 0);
-      t2 = interpSeg(f, 0, d * 0.12, 62, 48);
-      t3 = interpSeg(f, 0, d * 0.12, -58, -42);
-    } else if (f < d * 0.58) {
+    if (f < d * 0.34) {
+      // Zoom a Base J1 girando
+      t1 = interpSeg(f, 0, d * 0.16, -20, 55) + (f > d * 0.16 ? interpSeg(f, d * 0.16, d * 0.34, 0, -40) : 0);
+      t2 = interpSeg(f, 0, d * 0.14, 62, 52);
+      t3 = interpSeg(f, 0, d * 0.14, -58, -46);
+      cameraPos = interpVec3(f, 0, d * 0.14, [4.2, 2.8, 4.4], [2.4, 1.35, 2.5]);
+      cameraTarget = interpVec3(f, 0, d * 0.14, [-0.2, 0.8, 0], [-0.25, 0.36, 0]);
+    } else if (f < d * 0.56) {
+      // Zoom al Hombro J2 elevando el brazo
       t1 = 15;
-      t2 = interpSeg(f, d * 0.30, d * 0.44, 48, 22) + (f > d * 0.44 ? interpSeg(f, d * 0.44, d * 0.58, 0, 48) : 0);
-      t3 = -42;
-    } else if (f < d * 0.82) {
+      t2 = interpSeg(f, d * 0.34, d * 0.46, 52, 24) + (f > d * 0.46 ? interpSeg(f, d * 0.46, d * 0.56, 0, 46) : 0);
+      t3 = -46;
+      cameraPos = interpVec3(f, d * 0.34, d * 0.42, [2.4, 1.35, 2.5], [2.5, 1.55, 2.5]);
+      cameraTarget = interpVec3(f, d * 0.34, d * 0.42, [-0.25, 0.36, 0], [-0.15, 0.68, 0]);
+    } else if (f < d * 0.78) {
+      // Zoom al Codo J3 extendiendo el antebrazo
       t1 = 15;
       t2 = 70;
-      t3 = interpSeg(f, d * 0.58, d * 0.70, -42, -12) + (f > d * 0.70 ? interpSeg(f, d * 0.70, d * 0.82, 0, -76) : 0);
+      t3 = interpSeg(f, d * 0.56, d * 0.67, -46, -12) + (f > d * 0.67 ? interpSeg(f, d * 0.67, d * 0.78, 0, -76) : 0);
+      const fkElbow = forwardKinematics3DOF({ theta1Deg: t1, theta2Deg: t2, theta3Deg: t3, l1, l2, hBase: H_BASE }) as unknown as {
+        elbow: { x: number; y: number; z: number };
+      };
+      const ex = fkElbow.elbow.x;
+      const ey = fkElbow.elbow.z;
+      const ez = -fkElbow.elbow.y;
+      cameraPos = interpVec3(f, d * 0.56, d * 0.63, [2.5, 1.55, 2.5], [ex + 1.55, ey + 0.65, ez + 1.85]);
+      cameraTarget = interpVec3(f, d * 0.56, d * 0.63, [-0.15, 0.68, 0], [ex - 0.15, ey, ez]);
     } else {
-      t1 = interpSeg(f, d * 0.82, d, 15, 32);
-      t2 = interpSeg(f, d * 0.82, d, 70, 56);
-      t3 = interpSeg(f, d * 0.82, d, -88, -58);
+      // Pull-back elegante hacia la mesa mostrando las líneas guía X, Y, Z en el suelo
+      t1 = interpSeg(f, d * 0.78, d, 15, 32);
+      t2 = interpSeg(f, d * 0.78, d, 70, 56);
+      t3 = interpSeg(f, d * 0.78, d, -88, -58);
+      cameraPos = interpVec3(f, d * 0.78, d * 0.88, [2.2, 2.7, 1.8], [4.6, 3.7, 4.7]);
+      cameraTarget = interpVec3(f, d * 0.78, d * 0.88, [0.5, 2.0, -0.2], [0.65, 0.55, -0.35]);
     }
     grip = 24;
-    cameraPos = interpVec3(f, 0, d, [5.4, 4.4, 6.2], [6.4, 3.8, 5.2]);
-    cameraTarget = [0.6, 0.9, -0.2];
   } else if (globalFrame < s4.startFrame) {
-    // ================= SCENE 3: CARTESIAN IK & OUT-OF-REACH GUARD =================
+    // ================= SCENE 3: CONTROL CARTESIANO IK + ZOOMS AL OBJETIVO =================
     activeSceneId = 'scene3';
     const f = globalFrame - s3.startFrame;
     const d = s3.durationInFrames;
+    sceneLocalFrame = f;
+    sceneDurationFrames = d;
 
-    if (f < d * 0.38) {
-      // Move smoothly to Target 1 (1.95, 0.85, 0.85)
+    if (f < d * 0.40) {
       showTargetReticle = f > d * 0.06;
       targetReticlePos = [1.95, 0.85, 0.85];
       targetReticleValid = true;
-      t1 = interpSeg(f, d * 0.10, d * 0.34, 32, ikCart1.theta1Deg);
-      t2 = interpSeg(f, d * 0.10, d * 0.34, 56, ikCart1.theta2Deg);
-      t3 = interpSeg(f, d * 0.10, d * 0.34, -58, ikCart1.theta3Deg);
+      t1 = interpSeg(f, d * 0.12, d * 0.36, 32, ikCart1.theta1Deg);
+      t2 = interpSeg(f, d * 0.12, d * 0.36, 56, ikCart1.theta2Deg);
+      t3 = interpSeg(f, d * 0.12, d * 0.36, -58, ikCart1.theta3Deg);
+      cameraPos = interpVec3(f, 0, d * 0.36, [4.6, 3.7, 4.7], [4.3, 2.5, 2.4]);
+      cameraTarget = interpVec3(f, 0, d * 0.36, [0.65, 0.55, -0.35], [1.2, 0.85, -0.65]);
     } else if (f < d * 0.72) {
-      // Move smoothly to Target 2 (1.55, -1.20, 0.55)
       showTargetReticle = true;
-      targetReticlePos = [1.55, -1.20, 0.55];
+      targetReticlePos = [1.55, -1.2, 0.55];
       targetReticleValid = true;
-      t1 = interpSeg(f, d * 0.42, d * 0.66, ikCart1.theta1Deg, ikCart2.theta1Deg);
-      t2 = interpSeg(f, d * 0.42, d * 0.66, ikCart1.theta2Deg, ikCart2.theta2Deg);
-      t3 = interpSeg(f, d * 0.42, d * 0.66, ikCart1.theta3Deg, ikCart2.theta3Deg);
+      t1 = interpSeg(f, d * 0.44, d * 0.67, ikCart1.theta1Deg, ikCart2.theta1Deg);
+      t2 = interpSeg(f, d * 0.44, d * 0.67, ikCart1.theta2Deg, ikCart2.theta2Deg);
+      t3 = interpSeg(f, d * 0.44, d * 0.67, ikCart1.theta3Deg, ikCart2.theta3Deg);
+      cameraPos = interpVec3(f, d * 0.40, d * 0.68, [4.3, 2.5, 2.4], [4.1, 2.4, 3.8]);
+      cameraTarget = interpVec3(f, d * 0.40, d * 0.68, [1.2, 0.85, -0.65], [1.0, 0.65, 0.8]);
     } else {
-      // Attempt out-of-reach point (3.10, 2.20, 0.25) -> rejected cleanly!
       showTargetReticle = true;
       targetReticlePos = [2.95, 1.95, 0.35];
       targetReticleValid = false;
       t1 = ikCart2.theta1Deg;
       t2 = ikCart2.theta2Deg;
       t3 = ikCart2.theta3Deg;
-      if (f > d * 0.75) {
+      if (f > d * 0.74) {
         safetyBanner = {
           type: 'error',
           message: 'Punto fuera de alcance (ρ > 3.20 m) — Movimiento rechazado sin NaN',
         };
       }
+      cameraPos = interpVec3(f, d * 0.72, d * 0.84, [4.1, 2.4, 3.8], [5.8, 4.0, 4.6]);
+      cameraTarget = interpVec3(f, d * 0.72, d * 0.84, [1.0, 0.65, 0.8], [1.6, 0.45, -0.9]);
     }
     grip = 32;
-    cameraPos = interpVec3(f, 0, d, [6.2, 4.2, 5.4], [5.8, 4.5, 6.2]);
-    cameraTarget = [0.9, 0.6, 0.1];
   } else if (globalFrame < s5.startFrame) {
-    // ================= SCENE 4: PICK & PLACE 10-STEP AUTONOMOUS ROUTINE =================
+    // ================= SCENE 4: PICK & PLACE CON MACRO ZOOM AL AGARRE Y DEPÓSITO =================
     activeSceneId = 'scene4';
     const f = globalFrame - s4.startFrame;
     const d = s4.durationInFrames;
+    sceneLocalFrame = f;
+    sceneDurationFrames = d;
 
-    // Brief blend from Scene 3 end pose (ikCart2) into step 0
-    const blendFrames = 32;
+    const blendFrames = 28;
     if (f < blendFrames) {
       const p0 = PICK_PLACE_STEPS[0];
       t1 = interpSeg(f, 0, blendFrames, ikCart2.theta1Deg, p0.t1);
@@ -341,27 +362,37 @@ export function getRobotChoreographyAtFrame(globalFrame: number): RobotFrameStat
       pickPlaceStepName = curStep.name;
     }
 
-    // Dynamic camera gently tracking Zona Pick -> Overview -> Zona Place
-    if (f < d * 0.45) {
-      cameraPos = interpVec3(f, 0, d * 0.45, [5.8, 4.4, 6.0], [4.4, 3.2, 2.2]);
-      cameraTarget = interpVec3(f, 0, d * 0.45, [0.8, 0.6, 0.0], [1.1, 0.45, -1.2]);
-    } else if (f < d * 0.85) {
-      cameraPos = interpVec3(f, d * 0.45, d * 0.85, [4.4, 3.2, 2.2], [4.8, 3.4, 4.6]);
-      cameraTarget = interpVec3(f, d * 0.45, d * 0.85, [1.1, 0.45, -1.2], [1.1, 0.45, 1.1]);
+    // Macro zoom al agarre en Zona Pick -> seguimiento sobre pedestal -> macro zoom a Zona Place
+    if (f < d * 0.22) {
+      cameraPos = interpVec3(f, 0, d * 0.22, [5.4, 3.8, 4.8], [3.15, 1.45, -0.35]);
+      cameraTarget = interpVec3(f, 0, d * 0.22, [1.0, 0.5, -0.8], [1.35, 0.35, -1.55]);
+    } else if (f < d * 0.44) {
+      // Macro fijo sobre Zona Pick mientras abre pinza, baja y agarra el cubo
+      cameraPos = [3.15, 1.45, -0.35];
+      cameraTarget = [1.35, 0.35, -1.55];
+    } else if (f < d * 0.68) {
+      // Alejamiento elegante siguiendo el arco por encima del pedestal
+      cameraPos = interpVec3(f, d * 0.44, d * 0.68, [3.15, 1.45, -0.35], [4.8, 3.1, 3.6]);
+      cameraTarget = interpVec3(f, d * 0.44, d * 0.68, [1.35, 0.35, -1.55], [1.1, 0.65, 0.8]);
+    } else if (f < d * 0.88) {
+      // Macro zoom a Zona Place durante descenso y liberación
+      cameraPos = interpVec3(f, d * 0.68, d * 0.78, [4.8, 3.1, 3.6], [3.15, 1.45, 2.75]);
+      cameraTarget = interpVec3(f, d * 0.68, d * 0.78, [1.1, 0.65, 0.8], [1.35, 0.32, 1.55]);
     } else {
-      cameraPos = interpVec3(f, d * 0.85, d, [4.8, 3.4, 4.6], [5.8, 4.2, 6.2]);
-      cameraTarget = interpVec3(f, d * 0.85, d, [1.1, 0.45, 1.1], [0.5, 0.9, 0.0]);
+      cameraPos = interpVec3(f, d * 0.88, d, [3.15, 1.45, 2.75], [5.4, 3.4, 5.2]);
+      cameraTarget = interpVec3(f, d * 0.88, d, [1.35, 0.32, 1.55], [0.6, 0.8, 0.0]);
     }
   } else if (globalFrame < s6.startFrame) {
-    // ================= SCENE 5: PHYSICAL BOUNDARIES + REALISTIC TORQUE & OVERLOAD =================
+    // ================= SCENE 5: ZOOM A FRONTERA DE MESA -> EXTENSIÓN -> ZOOM AL SERVO J2 EN SOBRECARGA =================
     activeSceneId = 'scene5';
     const f = globalFrame - s5.startFrame;
     const d = s5.durationInFrames;
+    sceneLocalFrame = f;
+    sceneDurationFrames = d;
     cubeLocation = 'place';
 
     if (f < d * 0.36) {
-      // Part A: Table boundary collision clamping demo
-      // Try lowering J2 toward -20° at J3=-45° -> clampPoseToWorkspace stops it safely at table Z=0.12m!
+      // Part A: Low-angle macro zoom near the table boundary (Z = 0.12 m)
       const rawT1 = interpSeg(f, 0, d * 0.16, 0, 25);
       const rawT2 = interpSeg(f, 0, d * 0.24, 100, -14);
       const rawT3 = interpSeg(f, 0, d * 0.24, -120, -45);
@@ -376,8 +407,8 @@ export function getRobotChoreographyAtFrame(globalFrame: number): RobotFrameStat
       if (clamped.clamped && clamped.message) {
         safetyBanner = { type: 'warning', message: clamped.message };
       }
-      cameraPos = interpVec3(f, 0, d * 0.36, [5.8, 4.2, 6.2], [5.4, 2.4, 4.8]);
-      cameraTarget = [1.0, 0.4, -0.3];
+      cameraPos = interpVec3(f, 0, d * 0.22, [5.4, 3.4, 5.2], [3.9, 0.95, 2.0]);
+      cameraTarget = interpVec3(f, 0, d * 0.22, [0.6, 0.8, 0.0], [1.65, 0.28, -0.75]);
     } else if (f < d * 0.62) {
       // Part B1: Empty extension at long reach (amber precaution, NOT overload!)
       t1 = interpSeg(f, d * 0.36, d * 0.50, clampedTableEnd.theta1Deg, 10);
@@ -386,26 +417,27 @@ export function getRobotChoreographyAtFrame(globalFrame: number): RobotFrameStat
       grip = 14;
       payloadMass = 2.0;
       cubeLocation = 'place';
-      cameraPos = interpVec3(f, d * 0.36, d * 0.62, [5.4, 2.4, 4.8], [5.6, 3.3, 5.6]);
-      cameraTarget = [1.2, 0.8, 0];
+      cameraPos = interpVec3(f, d * 0.36, d * 0.55, [3.9, 0.95, 2.0], [5.4, 2.9, 5.2]);
+      cameraTarget = interpVec3(f, d * 0.36, d * 0.55, [1.65, 0.28, -0.75], [1.1, 0.8, 0]);
     } else {
-      // Part B2: Heavy cube (2kg -> 10kg) gripped at extended reach -> REAL OVERLOAD + 3D RED J2 GLOW!
-      t1 = interpSeg(f, d * 0.62, d * 0.74, 10, ikOverloadPose.theta1Deg);
-      t2 = interpSeg(f, d * 0.62, d * 0.74, 11, ikOverloadPose.theta2Deg);
-      t3 = interpSeg(f, d * 0.62, d * 0.74, -9.5, ikOverloadPose.theta3Deg);
+      // Part B2: Heavy cube (2kg -> 10kg) gripped -> TIGHT ZOOM RIGHT ONTO J2 SHOULDER SERVO GLOWING RED!
+      t1 = interpSeg(f, d * 0.62, d * 0.72, 10, ikOverloadPose.theta1Deg);
+      t2 = interpSeg(f, d * 0.62, d * 0.72, 11, ikOverloadPose.theta2Deg);
+      t3 = interpSeg(f, d * 0.62, d * 0.72, -9.5, ikOverloadPose.theta3Deg);
       grip = 29;
       cubeLocation = 'gripped';
-      payloadMass = interpSeg(f, d * 0.68, d * 0.86, 2.0, 10.0);
-      cameraPos = interpVec3(f, d * 0.62, d * 0.92, [5.6, 3.3, 5.6], [3.5, 2.2, 3.8]);
-      cameraTarget = interpVec3(f, d * 0.62, d * 0.92, [1.2, 0.8, 0], [0.2, 0.75, -0.1]);
+      payloadMass = interpSeg(f, d * 0.68, d * 0.84, 2.0, 10.0);
+      cameraPos = interpVec3(f, d * 0.64, d * 0.88, [5.4, 2.9, 5.2], [1.85, 1.15, 2.15]);
+      cameraTarget = interpVec3(f, d * 0.64, d * 0.88, [1.1, 0.8, 0], [-0.1, 0.65, 0]);
     }
   } else {
-    // ================= SCENE 6: COMPLETED PROJECT & OUTRO =================
+    // ================= SCENE 6: PULL-BACK HERO FINALE =================
     activeSceneId = 'scene6';
     const f = globalFrame - s6.startFrame;
     const d = s6.durationInFrames;
+    sceneLocalFrame = f;
+    sceneDurationFrames = d;
 
-    // Return gracefully from Scene 5 overload pose to dignified showcase pose
     t1 = interpSeg(f, 0, d * 0.45, ikOverloadPose.theta1Deg, 22);
     t2 = interpSeg(f, 0, d * 0.45, ikOverloadPose.theta2Deg, 58);
     t3 = interpSeg(f, 0, d * 0.45, ikOverloadPose.theta3Deg, -62);
@@ -413,10 +445,10 @@ export function getRobotChoreographyAtFrame(globalFrame: number): RobotFrameStat
     payloadMass = 2.0;
     cubeLocation = 'place';
 
-    const orbit = interpolate(f, [0, d], [0.78, 1.25], { easing: ease });
-    const camR = interpSeg(f, 0, d, 5.2, 7.6);
-    cameraPos = [Math.cos(orbit) * camR, interpSeg(f, 0, d, 2.6, 4.4), Math.sin(orbit) * camR];
-    cameraTarget = [0, 0.95, 0];
+    const orbit = interpolate(f, [0, d], [0.85, 1.32], { easing: ease });
+    const camR = interpSeg(f, 0, d, 3.2, 7.6);
+    cameraPos = [Math.cos(orbit) * camR, interpSeg(f, 0, d, 1.6, 4.3), Math.sin(orbit) * camR];
+    cameraTarget = interpVec3(f, 0, d * 0.4, [-0.1, 0.65, 0], [0, 0.9, 0]);
   }
 
   const telemetry = getKinematicsTelemetry({
@@ -456,6 +488,8 @@ export function getRobotChoreographyAtFrame(globalFrame: number): RobotFrameStat
     pickPlaceStepIndex,
     pickPlaceStepName,
     activeSceneId,
+    sceneLocalFrame,
+    sceneDurationFrames,
     telemetry,
   };
 }
