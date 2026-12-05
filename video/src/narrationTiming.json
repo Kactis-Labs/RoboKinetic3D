@@ -1,0 +1,55 @@
+{
+  "fps": 30,
+  "voice": "es-MX-JorgeNeural",
+  "scenes": {
+    "scene1": {
+      "title": "Intro",
+      "audioFile": "audio/scene1.mp3",
+      "audioDurationSec": 20.616,
+      "leadInFrames": 15,
+      "durationSec": 22.316,
+      "durationInFrames": 669
+    },
+    "scene2": {
+      "title": "Modelo 3D y Cinemática Directa",
+      "audioFile": "audio/scene2.mp3",
+      "audioDurationSec": 23.808,
+      "leadInFrames": 15,
+      "durationSec": 25.508,
+      "durationInFrames": 765
+    },
+    "scene3": {
+      "title": "Control Cartesiano e Inversa",
+      "audioFile": "audio/scene3.mp3",
+      "audioDurationSec": 24.096,
+      "leadInFrames": 15,
+      "durationSec": 25.796,
+      "durationInFrames": 774
+    },
+    "scene4": {
+      "title": "Rutina Pick and Place",
+      "audioFile": "audio/scene4.mp3",
+      "audioDurationSec": 21.408,
+      "leadInFrames": 15,
+      "durationSec": 23.108,
+      "durationInFrames": 693
+    },
+    "scene5": {
+      "title": "Seguridad Física y Torque Realista",
+      "audioFile": "audio/scene5.mp3",
+      "audioDurationSec": 29.976,
+      "leadInFrames": 15,
+      "durationSec": 31.676,
+      "durationInFrames": 950
+    },
+    "scene6": {
+      "title": "Resultado Final y Cierre",
+      "audioFile": "audio/scene6.mp3",
+      "audioDurationSec": 18.432,
+      "leadInFrames": 15,
+      "durationSec": 20.932,
+      "durationInFrames": 628
+    }
+  },
+  "totalEstimatedSec": 149.34
+}

@@ -1,0 +1,33 @@
+{
+  "name": "robokinetic-video",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Video de presentación programático para RoboKinetic 3D con Remotion",
+  "scripts": {
+    "dev": "remotion studio",
+    "build": "remotion render RoboKineticPresentation out/robokinetic-presentation.mp4",
+    "still": "remotion still RoboKineticPresentation out/preview.png"
+  },
+  "dependencies": {
+    "@react-three/fiber": "^9.8.2",
+    "@remotion/cli": "4.0.548",
+    "@remotion/google-fonts": "4.0.548",
+    "@remotion/media": "4.0.548",
+    "@remotion/tailwind-v4": "4.0.548",
+    "@remotion/three": "4.0.548",
+    "@remotion/transitions": "4.0.548",
+    "lucide-react": "^1.50.0",
+    "mediabunny": "^1.0.0",
+    "react": "^19.2.8",
+    "react-dom": "^19.2.8",
+    "remotion": "4.0.548",
+    "tailwindcss": "^4.3.3",
+    "three": "^0.186.1"
+  },
+  "devDependencies": {
+    "@types/react": "^19.2.18",
+    "@types/react-dom": "^19.2.7",
+    "@types/three": "^0.186.0",
+    "typescript": "^5.9.3"
+  }
+}

@@ -1344,15 +1344,13 @@ export default function Viewport3D({
 
   return (
     <div
-      className={`relative ${
-        mobileTab === 'split'
+      className={`relative ${mobileTab === 'split'
           ? 'h-[38vh] sm:h-[42vh] w-full shrink-0 border-b border-[#334155]/60 order-first md:order-none'
           : mobileTab === '3d'
-          ? 'flex-1 h-full w-full'
-          : 'hidden md:block'
-      } md:flex-1 md:h-full md:w-full md:border-b-0 overflow-hidden transition-colors ${
-        isDark ? 'bg-[#0f172a]' : 'bg-[#dce5ed]'
-      }`}
+            ? 'flex-1 h-full w-full'
+            : 'hidden md:block'
+        } md:flex-1 md:h-full md:w-full md:border-b-0 overflow-hidden transition-colors ${isDark ? 'bg-[#0f172a]' : 'bg-[#dce5ed]'
+        }`}
     >
       {/* Canvas Three.js */}
       <div
@@ -1363,16 +1361,14 @@ export default function Viewport3D({
       {/* Indicador Flotante Superior: Mini Panel Resumen */}
       {/* 1. Versión Móvil: Compacta (se oculta durante la rutina para evitar superposición con el banner) */}
       <div
-        className={`md:hidden absolute top-2.5 left-2.5 z-10 select-none max-w-[calc(100vw-20px)] transition-all duration-200 ${
-          routineStatus === 'RUNNING' || routineStatus === 'COMPLETED' ? 'hidden' : 'flex'
-        }`}
+        className={`md:hidden absolute top-2.5 left-2.5 z-10 select-none max-w-[calc(100vw-20px)] transition-all duration-200 ${routineStatus === 'RUNNING' || routineStatus === 'COMPLETED' ? 'hidden' : 'flex'
+          }`}
       >
         <div
-          className={`flex items-center gap-1.5 px-2.5 py-1 rounded border shadow-sm backdrop-blur-md text-[10px] font-math ${
-            isDark
+          className={`flex items-center gap-1.5 px-2.5 py-1 rounded border shadow-sm backdrop-blur-md text-[10px] font-math ${isDark
               ? 'bg-[#182234]/95 border-[#334155] text-[#f8fafc]'
               : 'bg-[#ffffff]/95 border-[#cbd5e1] text-[#0f172a]'
-          }`}
+            }`}
         >
           <span className="font-sans font-semibold text-[#ea580c]">Coord:</span>
           <span className={`font-bold ${isDark ? 'text-[#34d399]' : 'text-[#047857]'}`}>
@@ -1393,13 +1389,12 @@ export default function Viewport3D({
             <>
               <span className="text-slate-400">|</span>
               <span
-                className={`font-mono text-[9px] font-bold flex items-center gap-1 ${
-                  telemetry.torque.level === 'red'
+                className={`font-mono text-[9px] font-bold flex items-center gap-1 ${telemetry.torque.level === 'red'
                     ? 'text-[#ef4444]'
                     : telemetry.torque.level === 'amber'
-                    ? 'text-[#f59e0b]'
-                    : 'text-[#10b981]'
-                }`}
+                      ? 'text-[#f59e0b]'
+                      : 'text-[#10b981]'
+                  }`}
               >
                 τ:{telemetry.torque.torqueNm.toFixed(1)}
               </span>
@@ -1411,11 +1406,10 @@ export default function Viewport3D({
       {/* 2. Versión Escritorio: Mini Panel Resumen (Coordenadas, Ángulos y Torque) */}
       <div className="hidden md:flex absolute top-3 left-3 z-10 pointer-events-none select-none">
         <div
-          className={`px-3 py-2 rounded-lg border shadow-sm backdrop-blur-md flex flex-col gap-1.5 ${
-            isDark
+          className={`px-3 py-2 rounded-lg border shadow-sm backdrop-blur-md flex flex-col gap-1.5 ${isDark
               ? 'bg-[#182234]/90 border-[#334155] text-[#f8fafc]'
               : 'bg-[#ffffff]/95 border-[#cbd5e1] text-[#0f172a]'
-          }`}
+            }`}
         >
           {/* Fila 1: Coordenadas */}
           <div className="flex items-center gap-3 text-xs font-math font-medium">
@@ -1456,9 +1450,8 @@ export default function Viewport3D({
                     <AlertTriangle className="w-3.5 h-3.5 fill-[#ef4444] text-white shrink-0" />
                   ) : (
                     <span
-                      className={`w-2 h-2 rounded-full ${
-                        telemetry.torque.level === 'amber' ? 'bg-[#f59e0b]' : 'bg-[#10b981]'
-                      }`}
+                      className={`w-2 h-2 rounded-full ${telemetry.torque.level === 'amber' ? 'bg-[#f59e0b]' : 'bg-[#10b981]'
+                        }`}
                     />
                   )}
                   <strong
@@ -1466,8 +1459,8 @@ export default function Viewport3D({
                       telemetry.torque.level === 'red'
                         ? 'text-[#ef4444]'
                         : telemetry.torque.level === 'amber'
-                        ? 'text-[#f59e0b]'
-                        : 'text-[#10b981]'
+                          ? 'text-[#f59e0b]'
+                          : 'text-[#10b981]'
                     }
                   >
                     τ: {telemetry.torque.torqueNm.toFixed(1)} N·m
@@ -1486,27 +1479,25 @@ export default function Viewport3D({
           className="absolute bottom-12 right-2.5 md:bottom-3 md:right-3 z-20 max-w-[330px] select-none"
         >
           <div
-            className={`px-3 py-2 rounded-lg shadow-lg backdrop-blur-md flex items-start gap-2 text-[11px] ${
-              safetyAlert.type === 'overload'
+            className={`px-3 py-2 rounded-lg shadow-lg backdrop-blur-md flex items-start gap-2 text-[11px] ${safetyAlert.type === 'overload'
                 ? isDark
                   ? 'border-0 bg-[#450a0a]/95 text-[#fecaca]'
                   : 'border-0 bg-[#fee2e2]/95 text-[#991b1b]'
                 : safetyAlert.type === 'error'
-                ? isDark
-                  ? 'border bg-[#7f1d1d]/90 border-[#ef4444] text-[#fecaca]'
-                  : 'border bg-[#fef2f2]/95 border-[#ef4444] text-[#991b1b]'
-                : isDark
-                ? 'border bg-[#78350f]/90 border-[#f59e0b] text-[#fde68a]'
-                : 'border bg-[#fffbeb]/95 border-[#f59e0b] text-[#92400e]'
-            }`}
+                  ? isDark
+                    ? 'border bg-[#7f1d1d]/90 border-[#ef4444] text-[#fecaca]'
+                    : 'border bg-[#fef2f2]/95 border-[#ef4444] text-[#991b1b]'
+                  : isDark
+                    ? 'border bg-[#78350f]/90 border-[#f59e0b] text-[#fde68a]'
+                    : 'border bg-[#fffbeb]/95 border-[#f59e0b] text-[#92400e]'
+              }`}
           >
             {safetyAlert.type === 'overload' ? (
               <AlertTriangle className="w-4 h-4 shrink-0 mt-0.5 fill-[#ef4444] text-white" />
             ) : (
               <ShieldAlert
-                className={`w-4 h-4 shrink-0 mt-0.5 ${
-                  safetyAlert.type === 'error' ? 'text-[#ef4444]' : 'text-[#f59e0b]'
-                }`}
+                className={`w-4 h-4 shrink-0 mt-0.5 ${safetyAlert.type === 'error' ? 'text-[#ef4444]' : 'text-[#f59e0b]'
+                  }`}
               />
             )}
             <span className="flex-1 font-medium leading-snug">{safetyAlert.message}</span>
@@ -1528,15 +1519,14 @@ export default function Viewport3D({
       {(routineStatus === 'RUNNING' || routineStatus === 'COMPLETED') && (
         <div className="absolute top-3.5 left-1/2 -translate-x-1/2 z-20 pointer-events-none select-none max-w-[92vw]">
           <div
-            className={`px-3.5 py-2 rounded-lg border shadow-lg backdrop-blur-md flex flex-col gap-1 items-center animate-in fade-in slide-in-from-top-2 duration-200 ${
-              routineStatus === 'COMPLETED'
+            className={`px-3.5 py-2 rounded-lg border shadow-lg backdrop-blur-md flex flex-col gap-1 items-center animate-in fade-in slide-in-from-top-2 duration-200 ${routineStatus === 'COMPLETED'
                 ? isDark
                   ? 'bg-[#064e3b]/90 border-[#059669] text-[#a7f3d0]'
                   : 'bg-[#ecfdf5]/95 border-[#10b981] text-[#065f46]'
                 : isDark
-                ? 'bg-[#1e293b]/95 border-[#ea580c] text-[#f8fafc]'
-                : 'bg-[#ffffff]/95 border-[#ea580c] text-[#0f172a]'
-            }`}
+                  ? 'bg-[#1e293b]/95 border-[#ea580c] text-[#f8fafc]'
+                  : 'bg-[#ffffff]/95 border-[#ea580c] text-[#0f172a]'
+              }`}
           >
             <div className="flex items-center gap-2">
               {routineStatus === 'RUNNING' ? (
@@ -1565,11 +1555,10 @@ export default function Viewport3D({
 
       {/* Vistas Rápidas de Cámara Flotantes en el Viewport (EXCLUSIVO MÓVIL < md) */}
       <div
-        className={`md:hidden absolute bottom-2.5 right-2.5 z-10 flex items-center gap-1 p-1 rounded-lg border shadow-sm backdrop-blur-md select-none ${
-          isDark
+        className={`md:hidden absolute bottom-2.5 right-2.5 z-10 flex items-center gap-1 p-1 rounded-lg border shadow-sm backdrop-blur-md select-none ${isDark
             ? 'bg-[#182234]/90 border-[#334155]'
             : 'bg-[#ffffff]/95 border-[#cbd5e1]'
-        }`}
+          }`}
       >
         {[
           { id: 'isometric', label: 'Iso' },
@@ -1581,11 +1570,10 @@ export default function Viewport3D({
             key={view.id}
             type="button"
             onClick={() => onSetCameraView?.(view.id)}
-            className={`px-2 py-0.5 text-[10px] font-medium rounded transition-colors ${
-              isDark
+            className={`px-2 py-0.5 text-[10px] font-medium rounded transition-colors ${isDark
                 ? 'hover:bg-[#1e293b] text-[#cbd5e1] hover:text-white'
                 : 'hover:bg-[#e2e8f0] text-[#334155] hover:text-black'
-            }`}
+              }`}
             title={`Vista de cámara ${view.label}`}
           >
             {view.label}
@@ -1595,11 +1583,10 @@ export default function Viewport3D({
 
       {/* Leyenda Técnica CAD en el borde inferior (ORIGINAL EXACTA) */}
       <div
-        className={`absolute bottom-3 left-3 z-10 pointer-events-none hidden md:flex items-center gap-4 px-3.5 py-1.5 rounded border shadow-sm backdrop-blur-md text-[11px] font-math ${
-          isDark
+        className={`absolute bottom-3 left-3 z-10 pointer-events-none hidden md:flex items-center gap-4 px-3.5 py-1.5 rounded border shadow-sm backdrop-blur-md text-[11px] font-math ${isDark
             ? 'bg-[#182234]/90 border-[#334155] text-[#cbd5e1]'
             : 'bg-[#ffffff]/95 border-[#cbd5e1] text-[#1e293b]'
-        }`}
+          }`}
       >
         <div className="flex items-center gap-1.5">
           <span className={`w-2.5 h-2.5 rounded-full ${isDark ? 'bg-[#34d399]' : 'bg-[#047857]'}`} />
