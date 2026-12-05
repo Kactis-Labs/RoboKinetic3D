@@ -1,5 +1,5 @@
 import React from 'react';
-import { interpolate, spring, useCurrentFrame, useVideoConfig } from 'remotion';
+import { Easing, Interactive, interpolate, spring, useCurrentFrame, useVideoConfig } from 'remotion';
 import {
   Box,
   Calculator,
@@ -11,11 +11,11 @@ import {
   ShieldAlert,
   ShieldCheck,
 } from 'lucide-react';
-import { RobotFrameState, PICK_PLACE_STEPS } from '../choreography';
+import { PICK_PLACE_STEPS, getRobotChoreographyAtFrame } from '../choreography';
 import { TIMELINE } from '../timeline';
 
 interface SceneOverlayProps {
-  state: RobotFrameState;
+  startFrame: number;
   fontSans: string;
   fontMono: string;
 }
@@ -54,7 +54,7 @@ const VisualSlider: React.FC<{
         style={{
           left: `calc(${pct}% - 10px)`,
           borderColor: color,
-          transform: active ? 'scale(1.18)' : 'scale(1)',
+          scale: active ? '1.18' : '1',
         }}
         className="absolute w-5 h-5 rounded-full bg-[#f8fafc] border-[3px] shadow-md"
       />
@@ -68,19 +68,33 @@ export const Scene1Overlay: React.FC<SceneOverlayProps> = ({ fontSans, fontMono 
 
   const titleEnter = spring({ frame, fps, delay: 12, config: { damping: 200 } });
   const badgeEnter = spring({ frame, fps, delay: 24, config: { damping: 20, stiffness: 180 } });
-  const lineWidth = interpolate(frame, [16, 55], [0, 420], { extrapolateLeft: 'clamp', extrapolateRight: 'clamp' });
+  const lineWidth = interpolate(frame, [16, 55], [0, 440], { extrapolateLeft: 'clamp', extrapolateRight: 'clamp' });
+  const leakAlpha = interpolate(frame, [0, 45, 110], [0.32, 0.22, 0.08], {
+    extrapolateLeft: 'clamp',
+    extrapolateRight: 'clamp',
+  });
 
   return (
     <div
       style={{ fontFamily: fontSans }}
-      className="absolute inset-0 pointer-events-none flex flex-col justify-between p-14"
+      className="absolute inset-0 pointer-events-none flex flex-col justify-between p-16"
     >
       <div
         style={{
-          opacity: badgeEnter,
-          transform: `translateY(${interpolate(badgeEnter, [0, 1], [-18, 0])}px)`,
+          opacity: leakAlpha,
+          background:
+            'radial-gradient(ellipse 65% 55% at 15% 15%, rgba(234, 88, 12, 0.45), rgba(37, 99, 235, 0.14) 55%, transparent 80%)',
         }}
-        className="flex items-center gap-3 self-start px-5 py-2.5 rounded-xl border bg-[#182234]/90 border-[#334155] text-[#f8fafc] shadow-xl"
+        className="absolute inset-0 pointer-events-none"
+      />
+
+      <Interactive.Div
+        name="Intro Badge"
+        style={{
+          opacity: badgeEnter,
+          translate: `0px ${interpolate(badgeEnter, [0, 1], [-18, 0])}px`,
+        }}
+        className="relative flex items-center gap-3 self-start px-5 py-2.5 rounded-xl border bg-[#182234]/90 border-[#334155] text-[#f8fafc] shadow-xl"
       >
         <div className="w-8 h-8 rounded-lg bg-[#ea580c] flex items-center justify-center">
           <Box className="w-5 h-5 text-white" />
@@ -88,33 +102,35 @@ export const Scene1Overlay: React.FC<SceneOverlayProps> = ({ fontSans, fontMono 
         <span style={{ fontFamily: fontMono }} className="text-base font-semibold tracking-wide text-[#cbd5e1]">
           SIMULADOR ROBÓTICO 3 DOF · EN NAVEGADOR
         </span>
-      </div>
+      </Interactive.Div>
 
-      <div
+      <Interactive.Div
+        name="Hero Title"
         style={{
           opacity: titleEnter,
-          transform: `translateY(${interpolate(titleEnter, [0, 1], [32, 0])}px)`,
+          translate: `0px ${interpolate(titleEnter, [0, 1], [32, 0])}px`,
         }}
-        className="max-w-3xl space-y-4"
+        className="relative max-w-3xl space-y-5"
       >
         <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-lg bg-[#ea580c]/20 border border-[#ea580c]/50 text-[#fb923c] text-sm font-bold tracking-widest uppercase">
           Presentación del Proyecto
         </div>
-        <h1 className="text-8xl font-extrabold tracking-tight text-[#f8fafc] leading-none">
+        <h1 className="text-[92px] font-extrabold tracking-tight text-[#f8fafc] leading-none">
           Robo<span className="text-[#ea580c]">Kinetic</span> 3D
         </h1>
         <div style={{ width: lineWidth }} className="h-1.5 rounded-full bg-[#ea580c]" />
         <p className="text-3xl text-[#cbd5e1] font-medium leading-snug">
           Cinemática en tiempo real, automatización Pick & Place y seguridad física sin hardware costoso.
         </p>
-      </div>
+      </Interactive.Div>
     </div>
   );
 };
 
-export const Scene2Overlay: React.FC<SceneOverlayProps> = ({ state, fontSans, fontMono }) => {
+export const Scene2Overlay: React.FC<SceneOverlayProps> = ({ startFrame, fontSans, fontMono }) => {
   const frame = useCurrentFrame();
   const { fps } = useVideoConfig();
+  const state = getRobotChoreographyAtFrame(startFrame + frame);
   const d = TIMELINE.scenes.scene2.durationInFrames;
 
   const enter = spring({ frame, fps, config: { damping: 200 } });
@@ -134,18 +150,17 @@ export const Scene2Overlay: React.FC<SceneOverlayProps> = ({ state, fontSans, fo
     { id: 'J3', name: 'Codo (Extensión)', val: state.theta3Deg, min: -120, max: 60, color: '#fbbf24' },
   ];
 
-  // Focus scale: when discussing sliders (J1/J2/J3), the sliders card is huge on the left; when discussing XYZ floor lines, the XYZ card zooms up!
   const slidersScale = activeMode === 'XYZ' ? interpolate(xyzFocusSpring, [0, 1], [1.05, 0.88]) : 1.06;
-  const xyzScale = activeMode === 'XYZ' ? interpolate(xyzFocusSpring, [0, 1], [0.92, 1.15]) : 0.90;
+  const xyzScale = activeMode === 'XYZ' ? interpolate(xyzFocusSpring, [0, 1], [0.92, 1.15]) : 0.9;
 
   return (
-    <div style={{ fontFamily: fontSans }} className="absolute inset-0 pointer-events-none p-12 flex justify-between items-start">
-      {/* Left panel: Enlarged Sliders & Active Joint Spotlight */}
+    <div style={{ fontFamily: fontSans }} className="absolute inset-0 pointer-events-none p-16 flex justify-between items-start">
       <div
         style={{
           ...cardStyle,
           opacity: activeMode === 'XYZ' ? interpolate(xyzFocusSpring, [0, 1], [1, 0.65]) : enter,
-          transform: `translateX(${interpolate(enter, [0, 1], [-44, 0])}px) scale(${slidersScale})`,
+          translate: `${interpolate(enter, [0, 1], [-44, 0])}px 0px`,
+          scale: `${slidersScale}`,
           transformOrigin: 'top left',
         }}
         className="w-[540px] rounded-2xl border-2 p-7 text-[#f8fafc] space-y-5 shadow-2xl"
@@ -160,7 +175,7 @@ export const Scene2Overlay: React.FC<SceneOverlayProps> = ({ state, fontSans, fo
               <div className="text-2xl font-bold">Sliders en Tiempo Real</div>
             </div>
           </div>
-          <span style={{ fontFamily: fontMono }} className="text-xs px-3 py-1 rounded-lg bg-[#1e293b] text-[#94a3b8] border border-[#334155]">
+          <span style={{ fontFamily: fontMono }} className="text-xs px-3 py-1 rounded-lg bg-[#1e293b] text-[#94a3b8] border border-[#334155] whitespace-nowrap">
             L₁ {state.l1.toFixed(2)}m · L₂ {state.l2.toFixed(2)}m
           </span>
         </div>
@@ -182,7 +197,7 @@ export const Scene2Overlay: React.FC<SceneOverlayProps> = ({ state, fontSans, fo
                   borderColor: isFocused ? j.color : '#334155',
                   backgroundColor: isFocused ? 'rgba(30, 41, 59, 0.98)' : 'rgba(15, 23, 42, 0.55)',
                   opacity: activeMode !== 'XYZ' && !isFocused ? 0.55 : 1,
-                  transform: `scale(${itemScale})`,
+                  scale: `${itemScale}`,
                 }}
                 className="px-5 py-4 rounded-xl border-2"
               >
@@ -207,25 +222,25 @@ export const Scene2Overlay: React.FC<SceneOverlayProps> = ({ state, fontSans, fo
         </div>
       </div>
 
-      {/* Right panel: Enlarged Real-Time TCP Coordinates */}
       <div
         style={{
           ...cardStyle,
           opacity: activeMode === 'XYZ' ? 1 : interpolate(enter, [0, 1], [0, 0.78]),
           borderColor: activeMode === 'XYZ' ? '#60a5fa' : 'rgba(51, 65, 85, 0.95)',
-          transform: `translateX(${interpolate(enter, [0, 1], [44, 0])}px) scale(${xyzScale})`,
+          translate: `${interpolate(enter, [0, 1], [44, 0])}px 0px`,
+          scale: `${xyzScale}`,
           transformOrigin: 'top right',
         }}
         className="w-[490px] rounded-2xl border-2 p-7 text-[#f8fafc] space-y-5 shadow-2xl"
       >
-        <div className="flex items-center justify-between border-b border-[#334155] pb-4">
+        <div className="flex items-center justify-between gap-2 border-b border-[#334155] pb-4">
           <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-xl bg-[#2563eb]/20 border border-[#2563eb]/50 flex items-center justify-center">
+            <div className="w-10 h-10 rounded-xl bg-[#2563eb]/20 border border-[#2563eb]/50 flex items-center justify-center shrink-0">
               <Calculator className="w-5 h-5 text-[#60a5fa]" />
             </div>
             <div>
               <div className="text-xs font-bold uppercase tracking-wider text-[#60a5fa]">Cinemática Directa</div>
-              <span className="text-2xl font-bold block">Posición Real de la Pinza</span>
+              <span className="text-2xl font-bold block leading-tight">Posición Real de la Pinza</span>
             </div>
           </div>
           <span style={{ fontFamily: fontMono }} className="text-sm px-3 py-1 rounded bg-[#2563eb]/20 text-[#60a5fa] font-bold whitespace-nowrap shrink-0">
@@ -235,23 +250,17 @@ export const Scene2Overlay: React.FC<SceneOverlayProps> = ({ state, fontSans, fo
 
         <div className="grid grid-cols-3 gap-3.5 text-center" style={{ fontFamily: fontMono }}>
           <div className="p-4 rounded-xl bg-[#0f172a] border border-[#334155]">
-            <div className="text-xs font-bold text-[#34d399]" style={{ fontFamily: fontSans }}>
-              EJE X
-            </div>
+            <div className="text-xs font-bold text-[#34d399]" style={{ fontFamily: fontSans }}>EJE X</div>
             <div className="text-3xl font-extrabold text-[#34d399] mt-1">{direct.resultX}</div>
             <div className="text-xs text-[#64748b] mt-0.5">metros</div>
           </div>
           <div className="p-4 rounded-xl bg-[#0f172a] border border-[#334155]">
-            <div className="text-xs font-bold text-[#818cf8]" style={{ fontFamily: fontSans }}>
-              EJE Y
-            </div>
+            <div className="text-xs font-bold text-[#818cf8]" style={{ fontFamily: fontSans }}>EJE Y</div>
             <div className="text-3xl font-extrabold text-[#818cf8] mt-1">{direct.resultY}</div>
             <div className="text-xs text-[#64748b] mt-0.5">metros</div>
           </div>
           <div className="p-4 rounded-xl bg-[#0f172a] border border-[#334155]">
-            <div className="text-xs font-bold text-[#fbbf24]" style={{ fontFamily: fontSans }}>
-              ALTURA Z
-            </div>
+            <div className="text-xs font-bold text-[#fbbf24]" style={{ fontFamily: fontSans }}>ALTURA Z</div>
             <div className="text-3xl font-extrabold text-[#fbbf24] mt-1">{direct.resultZ}</div>
             <div className="text-xs text-[#64748b] mt-0.5">metros</div>
           </div>
@@ -265,9 +274,10 @@ export const Scene2Overlay: React.FC<SceneOverlayProps> = ({ state, fontSans, fo
   );
 };
 
-export const Scene3Overlay: React.FC<SceneOverlayProps> = ({ state, fontSans, fontMono }) => {
+export const Scene3Overlay: React.FC<SceneOverlayProps> = ({ startFrame, fontSans, fontMono }) => {
   const frame = useCurrentFrame();
   const { fps } = useVideoConfig();
+  const state = getRobotChoreographyAtFrame(startFrame + frame);
   const d = TIMELINE.scenes.scene3.durationInFrames;
 
   const enter = spring({ frame, fps, config: { damping: 200 } });
@@ -282,13 +292,14 @@ export const Scene3Overlay: React.FC<SceneOverlayProps> = ({ state, fontSans, fo
     : 0;
 
   return (
-    <div style={{ fontFamily: fontSans }} className="absolute inset-0 pointer-events-none p-12 flex flex-col justify-between">
+    <div style={{ fontFamily: fontSans }} className="absolute inset-0 pointer-events-none p-16 flex flex-col justify-between">
       <div
         style={{
           ...cardStyle,
           opacity: enter,
           borderColor: isOutOfReach ? '#ef4444' : '#2563eb',
-          transform: `translateX(${interpolate(enter, [0, 1], [-44, 0])}px) scale(${isOutOfReach ? interpolate(rejectPop, [0, 1], [1, 1.04]) : 1.04})`,
+          translate: `${interpolate(enter, [0, 1], [-44, 0], { easing: Easing.bezier(0.16, 1, 0.3, 1) })}px 0px`,
+          scale: `${isOutOfReach ? interpolate(rejectPop, [0, 1], [1, 1.05]) : 1.04}`,
           transformOrigin: 'top left',
         }}
         className="w-[560px] rounded-2xl border-2 p-7 text-[#f8fafc] space-y-5 shadow-2xl"
@@ -329,10 +340,9 @@ export const Scene3Overlay: React.FC<SceneOverlayProps> = ({ state, fontSans, fo
           </div>
         </div>
 
-        {/* Simulated Mover a Coordenada Button */}
         <div
           style={{
-            transform: buttonActive ? 'scale(0.97)' : 'scale(1)',
+            scale: buttonActive ? '0.97' : '1',
             backgroundColor: isOutOfReach ? '#dc2626' : buttonActive ? '#1d4ed8' : '#2563eb',
           }}
           className="w-full py-3.5 px-5 rounded-xl text-white font-bold text-lg flex items-center justify-center gap-2.5 shadow-lg"
@@ -364,9 +374,10 @@ export const Scene3Overlay: React.FC<SceneOverlayProps> = ({ state, fontSans, fo
   );
 };
 
-export const Scene4Overlay: React.FC<SceneOverlayProps> = ({ state, fontSans, fontMono }) => {
+export const Scene4Overlay: React.FC<SceneOverlayProps> = ({ startFrame, fontSans, fontMono }) => {
   const frame = useCurrentFrame();
   const { fps } = useVideoConfig();
+  const state = getRobotChoreographyAtFrame(startFrame + frame);
 
   const enter = spring({ frame, fps, config: { damping: 200 } });
   const pct = Math.round(((state.pickPlaceStepIndex + 1) / PICK_PLACE_STEPS.length) * 100);
@@ -380,12 +391,12 @@ export const Scene4Overlay: React.FC<SceneOverlayProps> = ({ state, fontSans, fo
   ];
 
   return (
-    <div style={{ fontFamily: fontSans }} className="absolute inset-0 pointer-events-none p-12 flex justify-between items-start">
+    <div style={{ fontFamily: fontSans }} className="absolute inset-0 pointer-events-none p-16 flex justify-between items-start">
       <div
         style={{
           ...cardStyle,
           opacity: enter,
-          transform: `translateY(${interpolate(enter, [0, 1], [-28, 0])}px)`,
+          translate: `0px ${interpolate(enter, [0, 1], [-28, 0])}px`,
         }}
         className="w-[570px] rounded-2xl border-2 border-[#ea580c]/60 p-7 text-[#f8fafc] space-y-5 shadow-2xl"
       >
@@ -407,7 +418,6 @@ export const Scene4Overlay: React.FC<SceneOverlayProps> = ({ state, fontSans, fo
           </span>
         </div>
 
-        {/* Visual phase pills */}
         <div className="flex gap-2 flex-wrap">
           {phases.map((p) => {
             const active =
@@ -424,7 +434,7 @@ export const Scene4Overlay: React.FC<SceneOverlayProps> = ({ state, fontSans, fo
                     : 'rgba(15, 23, 42, 0.8)',
                   borderColor: active ? '#60a5fa' : done ? '#10b981' : '#334155',
                   color: active ? '#ffffff' : done ? '#34d399' : '#94a3b8',
-                  transform: active ? 'scale(1.06)' : 'scale(1)',
+                  scale: active ? '1.06' : '1',
                 }}
                 className="px-3 py-1.5 rounded-lg border text-xs font-bold"
               >
@@ -463,9 +473,10 @@ export const Scene4Overlay: React.FC<SceneOverlayProps> = ({ state, fontSans, fo
   );
 };
 
-export const Scene5Overlay: React.FC<SceneOverlayProps> = ({ state, fontSans, fontMono }) => {
+export const Scene5Overlay: React.FC<SceneOverlayProps> = ({ startFrame, fontSans, fontMono }) => {
   const frame = useCurrentFrame();
   const { fps } = useVideoConfig();
+  const state = getRobotChoreographyAtFrame(startFrame + frame);
   const d = TIMELINE.scenes.scene5.durationInFrames;
 
   const enter = spring({ frame, fps, config: { damping: 200 } });
@@ -483,15 +494,15 @@ export const Scene5Overlay: React.FC<SceneOverlayProps> = ({ state, fontSans, fo
   const cardScale = isTorquePhase ? interpolate(focusSpring, [0, 1], [0.95, 1.08]) : 0.92;
 
   return (
-    <div style={{ fontFamily: fontSans }} className="absolute inset-0 pointer-events-none p-12 flex flex-col justify-between">
+    <div style={{ fontFamily: fontSans }} className="absolute inset-0 pointer-events-none p-16 flex flex-col justify-between">
       <div className="flex justify-between items-start gap-6">
-        {/* Enlarged Torque Telemetry & Mass Slider Card */}
         <div
           style={{
             ...cardStyle,
             opacity: enter,
             borderColor: torque?.isOverloaded ? '#ef4444' : isTorquePhase ? levelColor : 'rgba(51, 65, 85, 0.95)',
-            transform: `translateX(${interpolate(enter, [0, 1], [-40, 0])}px) scale(${cardScale})`,
+            translate: `${interpolate(enter, [0, 1], [-40, 0])}px 0px`,
+            scale: `${cardScale}`,
             transformOrigin: 'top left',
           }}
           className="w-[540px] rounded-2xl border-2 p-7 text-[#f8fafc] space-y-5 shadow-2xl"
@@ -536,7 +547,6 @@ export const Scene5Overlay: React.FC<SceneOverlayProps> = ({ state, fontSans, fo
             </div>
           </div>
 
-          {/* Animated Cube Mass Slider */}
           <div className="p-4 rounded-xl bg-[#0f172a] border border-[#334155] space-y-1.5">
             <div className="flex items-center justify-between text-sm">
               <span className="font-semibold text-[#cbd5e1]">
@@ -571,7 +581,6 @@ export const Scene5Overlay: React.FC<SceneOverlayProps> = ({ state, fontSans, fo
           </div>
         </div>
 
-        {/* Enlarged Safety Alert Banner (Borderless solid red for overload!) */}
         {state.safetyBanner && (
           <div
             className={`max-w-lg px-6 py-4 rounded-2xl shadow-2xl flex items-center gap-3.5 text-lg font-bold ${
@@ -598,6 +607,10 @@ export const Scene6Overlay: React.FC<SceneOverlayProps> = ({ fontSans, fontMono 
   const { fps } = useVideoConfig();
 
   const enter = spring({ frame, fps, config: { damping: 200 } });
+  const leakAlpha = interpolate(frame, [0, 60, 140], [0.28, 0.18, 0.1], {
+    extrapolateLeft: 'clamp',
+    extrapolateRight: 'clamp',
+  });
   const items = [
     { icon: Layers, title: 'Interfaz CAD Web', desc: 'React + Vite + Three.js en tiempo real', color: '#ea580c' },
     { icon: Crosshair, title: 'Cinemática Directa e Inversa', desc: 'Resolución precisa y manejo de singularidades', color: '#38bdf8' },
@@ -605,23 +618,33 @@ export const Scene6Overlay: React.FC<SceneOverlayProps> = ({ fontSans, fontMono 
   ];
 
   return (
-    <div style={{ fontFamily: fontSans }} className="absolute inset-0 pointer-events-none p-14 flex flex-col justify-between">
+    <div style={{ fontFamily: fontSans }} className="absolute inset-0 pointer-events-none p-16 flex flex-col justify-between">
       <div
         style={{
-          opacity: enter,
-          transform: `translateY(${interpolate(enter, [0, 1], [-24, 0])}px)`,
+          opacity: leakAlpha,
+          background:
+            'radial-gradient(ellipse 65% 55% at 85% 15%, rgba(56, 189, 248, 0.35), rgba(234, 88, 12, 0.15) 55%, transparent 80%)',
         }}
-        className="space-y-2"
+        className="absolute inset-0 pointer-events-none"
+      />
+
+      <Interactive.Div
+        name="Outro Header"
+        style={{
+          opacity: enter,
+          translate: `0px ${interpolate(enter, [0, 1], [-24, 0])}px`,
+        }}
+        className="relative space-y-2"
       >
         <div style={{ fontFamily: fontMono }} className="text-sm font-bold uppercase tracking-widest text-[#ea580c]">
           Proyecto Completado
         </div>
-        <h2 className="text-6xl font-extrabold text-[#f8fafc]">
+        <h2 className="text-[84px] font-extrabold text-[#f8fafc] leading-none">
           Robo<span className="text-[#ea580c]">Kinetic</span> 3D
         </h2>
-      </div>
+      </Interactive.Div>
 
-      <div className="grid grid-cols-3 gap-7">
+      <div className="relative grid grid-cols-3 gap-7">
         {items.map((item, idx) => {
           const itemSpring = spring({ frame, fps, delay: 12 + idx * 10, config: { damping: 20, stiffness: 160 } });
           const Icon = item.icon;
@@ -631,7 +654,7 @@ export const Scene6Overlay: React.FC<SceneOverlayProps> = ({ fontSans, fontMono 
               style={{
                 ...cardStyle,
                 opacity: itemSpring,
-                transform: `translateY(${interpolate(itemSpring, [0, 1], [36, 0])}px)`,
+                translate: `0px ${interpolate(itemSpring, [0, 1], [36, 0])}px`,
               }}
               className="rounded-2xl border-2 p-7 text-[#f8fafc] space-y-3 shadow-2xl"
             >
@@ -642,7 +665,7 @@ export const Scene6Overlay: React.FC<SceneOverlayProps> = ({ fontSans, fontMono 
                 <Icon className="w-6 h-6" style={{ color: item.color }} />
               </div>
               <div className="text-2xl font-bold">{item.title}</div>
-              <div className="text-base text-[#cbd5e1] leading-snug">{item.desc}</div>
+              <div className="text-lg text-[#cbd5e1] leading-snug">{item.desc}</div>
             </div>
           );
         })}

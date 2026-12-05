@@ -11,6 +11,7 @@
   "dependencies": {
     "@react-three/fiber": "^9.8.2",
     "@remotion/cli": "4.0.548",
+    "@remotion/effects": "4.0.548",
     "@remotion/google-fonts": "4.0.548",
     "@remotion/media": "4.0.548",
     "@remotion/tailwind-v4": "4.0.548",

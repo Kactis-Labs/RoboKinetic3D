@@ -8,7 +8,7 @@ import { wipe } from '@remotion/transitions/wipe';
 import { loadFont as loadInter } from '@remotion/google-fonts/Inter';
 import { loadFont as loadJetBrainsMono } from '@remotion/google-fonts/JetBrainsMono';
 import { getRobotChoreographyAtFrame } from './choreography';
-import { TIMELINE, TRANSITION_FRAMES } from './timeline';
+import { SceneWindow, TIMELINE, TRANSITION_FRAMES } from './timeline';
 import { RobotStage3D } from './components/RobotStage3D';
 import {
   Scene1Overlay,
@@ -44,49 +44,111 @@ const getSceneTransition = (index: number): TransitionPresentation<Record<string
   }
 };
 
-export const RoboKineticPresentation: React.FC = () => {
+// Isolated frame-subscriber so <TransitionSeries> and <Audio> never re-render on every frame
+const PersistentRobotStage: React.FC = () => {
   const frame = useCurrentFrame();
   const state = getRobotChoreographyAtFrame(frame);
+  return <RobotStage3D state={state} />;
+};
 
+const GlobalProgressBar: React.FC = () => {
+  const frame = useCurrentFrame();
   const progressPct = Math.min(100, Math.max(0, (frame / TIMELINE.totalFrames) * 100));
+  return (
+    <div className="absolute bottom-0 left-0 right-0 h-1 bg-[#1e293b]/80 pointer-events-none">
+      <div style={{ width: `${progressPct}%` }} className="h-full bg-[#ea580c]" />
+    </div>
+  );
+};
 
-  const renderOverlay = (sceneId: string) => {
-    switch (sceneId) {
-      case 'scene1':
-        return <Scene1Overlay state={state} fontSans={fontSans} fontMono={fontMono} />;
-      case 'scene2':
-        return <Scene2Overlay state={state} fontSans={fontSans} fontMono={fontMono} />;
-      case 'scene3':
-        return <Scene3Overlay state={state} fontSans={fontSans} fontMono={fontMono} />;
-      case 'scene4':
-        return <Scene4Overlay state={state} fontSans={fontSans} fontMono={fontMono} />;
-      case 'scene5':
-        return <Scene5Overlay state={state} fontSans={fontSans} fontMono={fontMono} />;
-      case 'scene6':
-        return <Scene6Overlay state={state} fontSans={fontSans} fontMono={fontMono} />;
-      default:
-        return null;
-    }
-  };
+const renderSceneOverlay = (win: SceneWindow) => {
+  switch (win.id) {
+    case 'scene1':
+      return <Scene1Overlay startFrame={win.startFrame} fontSans={fontSans} fontMono={fontMono} />;
+    case 'scene2':
+      return <Scene2Overlay startFrame={win.startFrame} fontSans={fontSans} fontMono={fontMono} />;
+    case 'scene3':
+      return <Scene3Overlay startFrame={win.startFrame} fontSans={fontSans} fontMono={fontMono} />;
+    case 'scene4':
+      return <Scene4Overlay startFrame={win.startFrame} fontSans={fontSans} fontMono={fontMono} />;
+    case 'scene5':
+      return <Scene5Overlay startFrame={win.startFrame} fontSans={fontSans} fontMono={fontMono} />;
+    case 'scene6':
+      return <Scene6Overlay startFrame={win.startFrame} fontSans={fontSans} fontMono={fontMono} />;
+    default:
+      return null;
+  }
+};
+
+export const RoboKineticPresentation: React.FC = () => {
+  const s2d = TIMELINE.scenes.scene2.durationInFrames;
+  const s3d = TIMELINE.scenes.scene3.durationInFrames;
+  const s4d = TIMELINE.scenes.scene4.durationInFrames;
 
   return (
     <AbsoluteFill className="bg-[#0f172a] overflow-hidden">
-      {/* Escena 3D persistente controlada frame a frame por useCurrentFrame() */}
+      {/* Escena 3D persistente aislada */}
       <AbsoluteFill>
-        <RobotStage3D state={state} />
+        <PersistentRobotStage />
       </AbsoluteFill>
 
-      {/* Capas de overlays HUD y pistas de narración con transiciones orgánicas Remotion */}
+      {/* Capas HUD, narración, SFX y transiciones con motionBlur */}
       <AbsoluteFill>
         <TransitionSeries>
           {TIMELINE.order.map((win, idx) => (
             <React.Fragment key={win.id}>
-              <TransitionSeries.Sequence durationInFrames={win.durationInFrames}>
-                <Sequence from={win.leadInFrames} layout="none">
+              <TransitionSeries.Sequence name={win.title} durationInFrames={win.durationInFrames}>
+                <Sequence name={`Voz · ${win.title}`} from={win.leadInFrames} layout="none">
                   <Audio src={staticFile(win.audioFile)} />
                 </Sequence>
-                {renderOverlay(win.id)}
+
+                {/* SFX sutil de transición de entrada en escenas 2..6 */}
+                {idx > 0 && (
+                  <Sequence name={`SFX Whoosh ${idx + 1}`} from={0} durationInFrames={25} layout="none">
+                    <Audio src={staticFile('sfx/whoosh.wav')} volume={0.14} />
+                  </Sequence>
+                )}
+
+                {/* SFX sutiles de foco de articulación en Escena 2 */}
+                {win.id === 'scene2' && (
+                  <>
+                    <Sequence name="SFX Focus J2" from={Math.floor(s2d * 0.34)} durationInFrames={18} layout="none">
+                      <Audio src={staticFile('sfx/switch.wav')} volume={0.14} />
+                    </Sequence>
+                    <Sequence name="SFX Focus J3" from={Math.floor(s2d * 0.56)} durationInFrames={18} layout="none">
+                      <Audio src={staticFile('sfx/switch.wav')} volume={0.14} />
+                    </Sequence>
+                    <Sequence name="SFX Focus XYZ" from={Math.floor(s2d * 0.78)} durationInFrames={18} layout="none">
+                      <Audio src={staticFile('sfx/switch.wav')} volume={0.14} />
+                    </Sequence>
+                  </>
+                )}
+
+                {/* SFX de clic en "Mover a Coordenada" en Escena 3 */}
+                {win.id === 'scene3' && (
+                  <>
+                    <Sequence name="SFX Click IK 1" from={Math.floor(s3d * 0.08)} durationInFrames={15} layout="none">
+                      <Audio src={staticFile('sfx/mouse-click.wav')} volume={0.18} />
+                    </Sequence>
+                    <Sequence name="SFX Click IK 2" from={Math.floor(s3d * 0.4)} durationInFrames={15} layout="none">
+                      <Audio src={staticFile('sfx/mouse-click.wav')} volume={0.18} />
+                    </Sequence>
+                    <Sequence name="SFX Click IK 3" from={Math.floor(s3d * 0.72)} durationInFrames={15} layout="none">
+                      <Audio src={staticFile('sfx/mouse-click.wav')} volume={0.18} />
+                    </Sequence>
+                  </>
+                )}
+
+                {/* SFX sutil al depositar el cubo en Zona Descarga (Escena 4) */}
+                {win.id === 'scene4' && (
+                  <Sequence name="SFX Place Ding" from={Math.floor(s4d * 0.75)} durationInFrames={24} layout="none">
+                    <Audio src={staticFile('sfx/ding.wav')} volume={0.14} />
+                  </Sequence>
+                )}
+
+                {renderSceneOverlay(win)}
               </TransitionSeries.Sequence>
+
               {idx < TIMELINE.order.length - 1 && (
                 <TransitionSeries.Transition
                   presentation={getSceneTransition(idx)}
@@ -94,6 +156,7 @@ export const RoboKineticPresentation: React.FC = () => {
                     config: { damping: 200 },
                     durationInFrames: TRANSITION_FRAMES,
                   })}
+                  motionBlur={{ shutterAngle: 180, samples: 6 }}
                 />
               )}
             </React.Fragment>
@@ -101,10 +164,7 @@ export const RoboKineticPresentation: React.FC = () => {
         </TransitionSeries>
       </AbsoluteFill>
 
-      {/* Barra sutil de progreso global */}
-      <div className="absolute bottom-0 left-0 right-0 h-1 bg-[#1e293b]/80 pointer-events-none">
-        <div style={{ width: `${progressPct}%` }} className="h-full bg-[#ea580c]" />
-      </div>
+      <GlobalProgressBar />
     </AbsoluteFill>
   );
 };
