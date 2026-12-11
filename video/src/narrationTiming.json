@@ -3,61 +3,69 @@
   "voice": "es-MX-JorgeNeural",
   "scenes": {
     "scene1": {
-      "title": "Intro y Propuesta",
+      "title": "Intro, Equipo UPAO y Propuesta",
       "audioFile": "audio/scene1.mp3",
-      "audioDurationSec": 17.952,
+      "audioDurationSec": 29.64,
       "leadInFrames": 15,
-      "durationSec": 19.452,
-      "durationInFrames": 584
+      "durationSec": 31.14,
+      "durationInFrames": 934
     },
     "scene2": {
       "title": "Modelo CAD y Cinemática Directa",
       "audioFile": "audio/scene2.mp3",
-      "audioDurationSec": 28.104,
+      "audioDurationSec": 28.512,
       "leadInFrames": 15,
-      "durationSec": 29.604,
-      "durationInFrames": 888
+      "durationSec": 30.012,
+      "durationInFrames": 900
     },
     "scene3": {
       "title": "Cinemática Inversa y Alcance",
       "audioFile": "audio/scene3.mp3",
-      "audioDurationSec": 26.784,
+      "audioDurationSec": 26.544,
       "leadInFrames": 15,
-      "durationSec": 28.284,
-      "durationInFrames": 849
+      "durationSec": 28.044,
+      "durationInFrames": 841
     },
     "scene4": {
       "title": "Automatización Pick & Place",
       "audioFile": "audio/scene4.mp3",
-      "audioDurationSec": 23.568,
+      "audioDurationSec": 23.352,
       "leadInFrames": 15,
-      "durationSec": 25.068,
-      "durationInFrames": 752
+      "durationSec": 24.852,
+      "durationInFrames": 746
     },
     "scene5": {
       "title": "Seguridad Física y Torque Realista",
       "audioFile": "audio/scene5.mp3",
-      "audioDurationSec": 23.976,
+      "audioDurationSec": 23.736,
       "leadInFrames": 15,
-      "durationSec": 25.476,
-      "durationInFrames": 764
+      "durationSec": 25.236,
+      "durationInFrames": 757
     },
     "scene6": {
       "title": "Cómo se Construyó · Antigravity IDE",
       "audioFile": "audio/scene6.mp3",
-      "audioDurationSec": 29.832,
+      "audioDurationSec": 29.544,
       "leadInFrames": 15,
-      "durationSec": 31.332,
-      "durationInFrames": 940
+      "durationSec": 31.044,
+      "durationInFrames": 931
     },
     "scene7": {
-      "title": "Proyecto Completado",
+      "title": "Plataforma Web en Vista Clara",
       "audioFile": "audio/scene7.mp3",
-      "audioDurationSec": 16.536,
+      "audioDurationSec": 21.096,
       "leadInFrames": 15,
-      "durationSec": 19.036,
-      "durationInFrames": 571
+      "durationSec": 22.596,
+      "durationInFrames": 678
+    },
+    "scene8": {
+      "title": "Acceso Público QR y Cierre",
+      "audioFile": "audio/scene8.mp3",
+      "audioDurationSec": 18.696,
+      "leadInFrames": 15,
+      "durationSec": 21.196,
+      "durationInFrames": 636
     }
   },
-  "totalEstimatedSec": 178.25
+  "totalEstimatedSec": 214.12
 }

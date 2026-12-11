@@ -6,19 +6,21 @@ from pathlib import Path
 import edge_tts
 
 VOICE = "es-MX-JorgeNeural"
-RATE = "+2%"
+RATE = "+3%"
 FPS = 30
 
 SCENES = [
     {
         "id": "scene1",
-        "title": "Intro y Propuesta",
+        "title": "Intro, Equipo UPAO y Propuesta",
         "paddingAfterSec": 1.0,
         "text": (
             "¿Te imaginas dominar un brazo robótico industrial sin necesitar hardware costoso "
-            "ni correr riesgos en un taller? Así nace RoboKinetic 3D: un simulador interactivo "
-            "que corre directamente en tu navegador web y une geometría tridimensional, "
-            "matemática en tiempo real y seguridad física."
+            "ni correr riesgos en un taller? Así nace RoboKinetic 3D, un proyecto desarrollado "
+            "en la Universidad Privada Antenor Orrego, UPAO, por Sebastian Aguilar Alvarado, "
+            "Harry Campos Morillas y Adrián Melendez Gennell, estudiantes del segundo ciclo de "
+            "Ingeniería Electrónica y Mecatrónica: un simulador interactivo en el navegador "
+            "que une geometría tridimensional, matemática en tiempo real y seguridad física."
         ),
     },
     {
@@ -26,7 +28,7 @@ SCENES = [
         "title": "Modelo CAD y Cinemática Directa",
         "paddingAfterSec": 1.0,
         "text": (
-            "Para hacer posible esta experiencia, el primer paso fue construir un brazo "
+            "Para materializar esta idea desde nuestras aulas, el primer paso fue construir un brazo "
             "con volumen industrial realista y darle movimiento preciso. Mediante deslizadores "
             "en tiempo real controlamos sus tres grados de libertad: la rotación en la base J1, "
             "la elevación del hombro J2 y la extensión del codo J3. Al instante, el motor "
@@ -83,12 +85,23 @@ SCENES = [
     },
     {
         "id": "scene7",
-        "title": "Proyecto Completado",
+        "title": "Plataforma Web en Vista Clara",
+        "paddingAfterSec": 1.0,
+        "text": (
+            "Y lo mejor es que RoboKinetic 3D es una plataforma web abierta al público para que cualquier persona "
+            "la pruebe ahora mismo. En su interfaz clara puedes mover cada articulación desde el panel izquierdo, "
+            "enviar coordenadas con cinemática inversa, lanzar la rutina automática Pick and Place "
+            "y revisar en vivo todo el desarrollo matemático del brazo en tiempo real."
+        ),
+    },
+    {
+        "id": "scene8",
+        "title": "Acceso Público QR y Cierre",
         "paddingAfterSec": 2.0,
         "text": (
-            "Así, uniendo diseño CAD en el navegador, matemática rigurosa e ingeniería asistida "
-            "en Antigravity IDE, RoboKinetic 3D queda consolidado como una herramienta terminada, "
-            "confiable y visualmente clara para explorar la robótica industrial desde cualquier computadora."
+            "Así, uniendo diseño CAD, física real e ingeniería asistida en Antigravity IDE, "
+            "dejamos lista una herramienta gratuita y abierta desde la UPAO. Escanea el código QR en pantalla "
+            "o entra directo a robokinetic3d.vercel.app y explora RoboKinetic 3D desde tu propio navegador."
         ),
     },
 ]

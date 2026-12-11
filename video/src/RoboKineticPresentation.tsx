@@ -18,6 +18,7 @@ import {
   Scene5Overlay,
   Scene6Overlay,
   Scene7Overlay,
+  Scene8Overlay,
 } from './components/SceneOverlays';
 
 const { fontFamily: fontSans } = loadInter('normal', {
@@ -42,6 +43,8 @@ const getSceneTransition = (index: number): TransitionPresentation<Record<string
       return slide({ direction: 'from-left' }) as unknown as TransitionPresentation<Record<string, unknown>>;
     case 4:
       return wipe({ direction: 'from-right' }) as unknown as TransitionPresentation<Record<string, unknown>>;
+    case 5:
+      return slide({ direction: 'from-right' }) as unknown as TransitionPresentation<Record<string, unknown>>;
     default:
       return fade() as unknown as TransitionPresentation<Record<string, unknown>>;
   }
@@ -80,6 +83,8 @@ const renderSceneOverlay = (win: SceneWindow) => {
       return <Scene6Overlay startFrame={win.startFrame} fontSans={fontSans} fontMono={fontMono} />;
     case 'scene7':
       return <Scene7Overlay startFrame={win.startFrame} fontSans={fontSans} fontMono={fontMono} />;
+    case 'scene8':
+      return <Scene8Overlay startFrame={win.startFrame} fontSans={fontSans} fontMono={fontMono} />;
     default:
       return null;
   }
@@ -90,6 +95,7 @@ export const RoboKineticPresentation: React.FC = () => {
   const s3d = TIMELINE.scenes.scene3.durationInFrames;
   const s4d = TIMELINE.scenes.scene4.durationInFrames;
   const s6d = TIMELINE.scenes.scene6.durationInFrames;
+  const s7d = TIMELINE.scenes.scene7.durationInFrames;
 
   return (
     <AbsoluteFill className="bg-[#0f172a] overflow-hidden">
@@ -159,6 +165,21 @@ export const RoboKineticPresentation: React.FC = () => {
                       <Audio src={staticFile('sfx/switch.wav')} volume={0.14} />
                     </Sequence>
                     <Sequence name="SFX Stack Math" from={Math.floor(s6d * 0.68)} durationInFrames={18} layout="none">
+                      <Audio src={staticFile('sfx/switch.wav')} volume={0.14} />
+                    </Sequence>
+                  </>
+                )}
+
+                {/* SFX de recorrido por módulos de la web en Escena 7 */}
+                {win.id === 'scene7' && (
+                  <>
+                    <Sequence name="SFX Web Sliders" from={Math.floor(s7d * 0.28)} durationInFrames={15} layout="none">
+                      <Audio src={staticFile('sfx/mouse-click.wav')} volume={0.16} />
+                    </Sequence>
+                    <Sequence name="SFX Web PickPlace" from={Math.floor(s7d * 0.52)} durationInFrames={15} layout="none">
+                      <Audio src={staticFile('sfx/switch.wav')} volume={0.14} />
+                    </Sequence>
+                    <Sequence name="SFX Web Math" from={Math.floor(s7d * 0.76)} durationInFrames={15} layout="none">
                       <Audio src={staticFile('sfx/switch.wav')} volume={0.14} />
                     </Sequence>
                   </>

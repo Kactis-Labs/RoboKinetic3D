@@ -1,5 +1,5 @@
 import React from 'react';
-import { Easing, interpolate, spring, useCurrentFrame, useVideoConfig } from 'remotion';
+import { Easing, Img, interpolate, spring, staticFile, useCurrentFrame, useVideoConfig } from 'remotion';
 import {
   ArrowRight,
   Box,
@@ -9,12 +9,18 @@ import {
   Cpu,
   Crosshair,
   Gauge,
+  Globe,
+  GraduationCap,
   Layers,
+  Lock,
   ShieldAlert,
   Sparkles,
+  Sun,
+  Users,
 } from 'lucide-react';
 import { PICK_PLACE_STEPS, getRobotChoreographyAtFrame } from '../choreography';
 import { TIMELINE } from '../timeline';
+import qrData from '../qrMatrix.json';
 
 interface SceneOverlayProps {
   startFrame: number;
@@ -67,14 +73,22 @@ const VisualSlider: React.FC<{
 export const Scene1Overlay: React.FC<SceneOverlayProps> = ({ fontSans, fontMono }) => {
   const frame = useCurrentFrame();
   const { fps } = useVideoConfig();
+  const d = TIMELINE.scenes.scene1.durationInFrames;
 
   const titleEnter = spring({ frame, fps, delay: 12, config: { damping: 200 } });
   const badgeEnter = spring({ frame, fps, delay: 24, config: { damping: 20, stiffness: 180 } });
+  const teamEnter = spring({ frame, fps, delay: Math.floor(d * 0.24), config: { damping: 22, stiffness: 160 } });
   const lineWidth = interpolate(frame, [16, 55], [0, 440], { extrapolateLeft: 'clamp', extrapolateRight: 'clamp' });
   const leakAlpha = interpolate(frame, [0, 45, 110], [0.32, 0.22, 0.08], {
     extrapolateLeft: 'clamp',
     extrapolateRight: 'clamp',
   });
+
+  const authors = [
+    { name: 'Sebastian Aguilar Alvarado', delay: Math.floor(d * 0.34), color: '#ea580c' },
+    { name: 'Harry Campos Morillas', delay: Math.floor(d * 0.42), color: '#38bdf8' },
+    { name: 'Adrián Melendez Gennell', delay: Math.floor(d * 0.50), color: '#10b981' },
+  ];
 
   return (
     <div
@@ -90,19 +104,83 @@ export const Scene1Overlay: React.FC<SceneOverlayProps> = ({ fontSans, fontMono 
         className="absolute inset-0 pointer-events-none"
       />
 
-      <div
-        style={{
-          opacity: badgeEnter,
-          translate: `0px ${interpolate(badgeEnter, [0, 1], [-18, 0])}px`,
-        }}
-        className="relative flex items-center gap-3 self-start px-5 py-2.5 rounded-xl border bg-[#0f172a]/95 border-[#334155] text-[#f8fafc] shadow-xl"
-      >
-        <div className="w-8 h-8 rounded-lg bg-[#ea580c] flex items-center justify-center">
-          <Box className="w-5 h-5 text-white" />
+      <div className="relative flex items-start justify-between gap-8">
+        <div
+          style={{
+            opacity: badgeEnter,
+            translate: `0px ${interpolate(badgeEnter, [0, 1], [-18, 0])}px`,
+          }}
+          className="relative flex items-center gap-3 px-5 py-2.5 rounded-xl border bg-[#0f172a]/95 border-[#334155] text-[#f8fafc] shadow-xl"
+        >
+          <div className="w-8 h-8 rounded-lg bg-[#ea580c] flex items-center justify-center">
+            <Box className="w-5 h-5 text-white" />
+          </div>
+          <span style={{ fontFamily: fontMono }} className="text-base font-semibold tracking-wide text-[#cbd5e1]">
+            SIMULADOR ROBÓTICO 3 DOF · EN NAVEGADOR
+          </span>
         </div>
-        <span style={{ fontFamily: fontMono }} className="text-base font-semibold tracking-wide text-[#cbd5e1]">
-          SIMULADOR ROBÓTICO 3 DOF · EN NAVEGADOR
-        </span>
+
+        {/* Tarjeta de Autores y Contexto Académico UPAO */}
+        <div
+          style={{
+            ...cardStyle,
+            opacity: teamEnter,
+            borderColor: 'rgba(234, 88, 12, 0.55)',
+            translate: `${interpolate(teamEnter, [0, 1], [48, 0])}px 0px`,
+          }}
+          className="w-[495px] rounded-2xl border-2 p-6 text-[#f8fafc] space-y-4"
+        >
+          <div className="flex items-center justify-between gap-3 border-b border-[#334155] pb-3.5">
+            <div className="flex items-center gap-3">
+              <div className="w-10 h-10 rounded-xl bg-[#ea580c] flex items-center justify-center shrink-0">
+                <GraduationCap className="w-5 h-5 text-white" />
+              </div>
+              <div>
+                <div className="text-xs font-bold uppercase tracking-wider text-[#fb923c]">
+                  Autores del Proyecto
+                </div>
+                <div className="text-lg font-extrabold leading-tight">
+                  Universidad Privada Antenor Orrego (UPAO)
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div
+            style={{ fontFamily: fontMono }}
+            className="px-3.5 py-2 rounded-xl bg-[#1e293b]/90 border border-[#334155] text-xs font-bold text-[#93c5fd] flex items-center justify-between"
+          >
+            <span>Ing. Electrónica y Mecatrónica</span>
+            <span className="px-2 py-0.5 rounded bg-[#2563eb]/25 text-[#60a5fa]">2.º Ciclo</span>
+          </div>
+
+          <div className="space-y-2.5">
+            {authors.map((author, idx) => {
+              const pop = spring({
+                frame,
+                fps,
+                delay: author.delay,
+                config: { damping: 20, stiffness: 170 },
+              });
+              return (
+                <div
+                  key={author.name}
+                  style={{
+                    opacity: pop,
+                    translate: `${interpolate(pop, [0, 1], [24, 0])}px 0px`,
+                    borderLeftColor: author.color,
+                  }}
+                  className="px-4 py-2.5 rounded-xl bg-[#0b1220]/95 border border-[#334155] border-l-4 flex items-center justify-between"
+                >
+                  <span className="text-lg font-bold text-[#f8fafc]">{author.name}</span>
+                  <span style={{ fontFamily: fontMono, color: author.color }} className="text-xs font-bold">
+                    0{idx + 1}
+                  </span>
+                </div>
+              );
+            })}
+          </div>
+        </div>
       </div>
 
       <div
@@ -811,72 +889,341 @@ export const Scene6Overlay: React.FC<SceneOverlayProps> = ({ fontSans, fontMono 
   );
 };
 
+const QrCodeSvg: React.FC<{ sizePx?: number }> = ({ sizePx = 280 }) => {
+  const n = qrData.size;
+  const pad = 2;
+  const vb = n + pad * 2;
+  return (
+    <svg
+      width={sizePx}
+      height={sizePx}
+      viewBox={`0 0 ${vb} ${vb}`}
+      shapeRendering="crispEdges"
+      aria-label={`Código QR para ${qrData.url}`}
+    >
+      <rect x={0} y={0} width={vb} height={vb} fill="#ffffff" />
+      {qrData.rows.map((row: number[], r: number) =>
+        row.map((cell: number, c: number) =>
+          cell === 1 ? (
+            <rect key={`${r}-${c}`} x={c + pad} y={r + pad} width={1} height={1} fill="#0f172a" />
+          ) : null
+        )
+      )}
+    </svg>
+  );
+};
+
 export const Scene7Overlay: React.FC<SceneOverlayProps> = ({ fontSans, fontMono }) => {
+  const frame = useCurrentFrame();
+  const { fps } = useVideoConfig();
+  const d = TIMELINE.scenes.scene7.durationInFrames;
+
+  const enter = spring({ frame, fps, config: { damping: 200 } });
+
+  const b1 = Math.floor(d * 0.28);
+  const b2 = Math.floor(d * 0.52);
+  const b3 = Math.floor(d * 0.76);
+
+  const stageIdx = frame < b1 ? 0 : frame < b2 ? 1 : frame < b3 ? 2 : 3;
+
+  // Smooth zoom & pan across real Light Mode captures without abrupt cuts
+  const zoomScale =
+    frame < b1
+      ? interpolate(frame, [0, b1], [1.0, 1.03], { extrapolateLeft: 'clamp', extrapolateRight: 'clamp' })
+      : frame < b2
+      ? interpolate(frame, [b1, b1 + 24], [1.03, 1.46], {
+          easing: Easing.inOut(Easing.cubic),
+          extrapolateLeft: 'clamp',
+          extrapolateRight: 'clamp',
+        })
+      : frame < b3
+      ? interpolate(frame, [b2, b2 + 24], [1.46, 1.24], {
+          easing: Easing.inOut(Easing.cubic),
+          extrapolateLeft: 'clamp',
+          extrapolateRight: 'clamp',
+        })
+      : interpolate(frame, [b3, b3 + 24], [1.24, 1.44], {
+          easing: Easing.inOut(Easing.cubic),
+          extrapolateLeft: 'clamp',
+          extrapolateRight: 'clamp',
+        });
+
+  const panX =
+    frame < b1
+      ? 0
+      : frame < b2
+      ? interpolate(frame, [b1, b1 + 24], [0, 320], {
+          easing: Easing.inOut(Easing.cubic),
+          extrapolateLeft: 'clamp',
+          extrapolateRight: 'clamp',
+        })
+      : frame < b3
+      ? interpolate(frame, [b2, b2 + 24], [320, 40], {
+          easing: Easing.inOut(Easing.cubic),
+          extrapolateLeft: 'clamp',
+          extrapolateRight: 'clamp',
+        })
+      : interpolate(frame, [b3, b3 + 24], [40, -310], {
+          easing: Easing.inOut(Easing.cubic),
+          extrapolateLeft: 'clamp',
+          extrapolateRight: 'clamp',
+        });
+
+  const panY =
+    frame < b1
+      ? 0
+      : frame < b2
+      ? interpolate(frame, [b1, b1 + 24], [0, 35], {
+          easing: Easing.inOut(Easing.cubic),
+          extrapolateLeft: 'clamp',
+          extrapolateRight: 'clamp',
+        })
+      : frame < b3
+      ? interpolate(frame, [b2, b2 + 24], [35, 30], {
+          easing: Easing.inOut(Easing.cubic),
+          extrapolateLeft: 'clamp',
+          extrapolateRight: 'clamp',
+        })
+      : interpolate(frame, [b3, b3 + 24], [30, -10], {
+          easing: Easing.inOut(Easing.cubic),
+          extrapolateLeft: 'clamp',
+          extrapolateRight: 'clamp',
+        });
+
+  // Cross-dissolve stacked light-mode UI captures cleanly
+  const overviewOpacity =
+    frame < b2 - 8 ? 1 : interpolate(frame, [b2 - 8, b2 + 8], [1, 0], { extrapolateLeft: 'clamp', extrapolateRight: 'clamp' });
+  const pickOpacity =
+    frame < b2 - 8
+      ? 0
+      : frame < b3 - 8
+      ? interpolate(frame, [b2 - 8, b2 + 8], [0, 1], { extrapolateLeft: 'clamp', extrapolateRight: 'clamp' })
+      : interpolate(frame, [b3 - 8, b3 + 8], [1, 0], { extrapolateLeft: 'clamp', extrapolateRight: 'clamp' });
+  const reportOpacity =
+    frame < b3 - 8 ? 0 : interpolate(frame, [b3 - 8, b3 + 8], [0, 1], { extrapolateLeft: 'clamp', extrapolateRight: 'clamp' });
+
+  const callouts = [
+    { tag: 'INTERFAZ WEB EN VISTA CLARA', label: 'Accesible al instante desde cualquier navegador', color: '#ea580c' },
+    { tag: 'PANEL IZQUIERDO EN VIVO', label: 'Sliders J1–J3, Pinza Industrial y Cinemática Inversa', color: '#2563eb' },
+    { tag: 'AUTOMATIZACIÓN PICK & PLACE', label: 'Ejecución autónoma de 10 pasos con seguimiento visual', color: '#ea580c' },
+    { tag: 'PANEL DERECHO DE CÁLCULOS', label: 'Ecuaciones en tiempo real, Torque J2 y Ley de Cosenos', color: '#10b981' },
+  ];
+  const activeCallout = callouts[stageIdx];
+
+  return (
+    <div
+      style={{ fontFamily: fontSans }}
+      className="absolute inset-0 bg-[#0b1220] text-[#f8fafc] px-14 py-10 flex flex-col justify-between gap-6 overflow-hidden"
+    >
+      {/* Top Bar Header */}
+      <div
+        style={{
+          opacity: enter,
+          translate: `0px ${interpolate(enter, [0, 1], [-18, 0])}px`,
+        }}
+        className="flex items-center justify-between gap-6 shrink-0"
+      >
+        <div className="space-y-1">
+          <div style={{ fontFamily: fontMono }} className="text-xs font-bold uppercase tracking-widest text-[#38bdf8]">
+            Plataforma Abierta al Público · Vista Clara
+          </div>
+          <h2 className="text-4xl font-extrabold tracking-tight text-[#f8fafc]">
+            Pruébalo Online en <span className="text-[#ea580c]">robokinetic3d.vercel.app</span>
+          </h2>
+        </div>
+
+        <div
+          style={{
+            borderColor: activeCallout.color,
+            backgroundColor: '#0f172a',
+          }}
+          className="px-5 py-3 rounded-2xl border-2 flex items-center gap-3.5 shadow-xl"
+        >
+          <span style={{ backgroundColor: activeCallout.color }} className="w-3 h-3 rounded-full shrink-0" />
+          <div>
+            <div style={{ fontFamily: fontMono, color: activeCallout.color }} className="text-xs font-extrabold uppercase tracking-wider">
+              {activeCallout.tag}
+            </div>
+            <div className="text-lg font-bold text-[#f8fafc]">{activeCallout.label}</div>
+          </div>
+        </div>
+      </div>
+
+      {/* Browser Window Showcase (Light Mode) */}
+      <div
+        style={{
+          opacity: enter,
+          scale: `${interpolate(enter, [0, 1], [0.96, 1])}`,
+        }}
+        className="flex-1 min-h-0 rounded-2xl border-2 border-[#334155] bg-[#f8fafc] shadow-2xl flex flex-col overflow-hidden"
+      >
+        {/* Browser Chrome */}
+        <div className="h-12 px-5 bg-[#e2e8f0] border-b border-[#cbd5e1] flex items-center justify-between shrink-0">
+          <div className="flex items-center gap-2">
+            <span className="w-3.5 h-3.5 rounded-full bg-[#ef4444]" />
+            <span className="w-3.5 h-3.5 rounded-full bg-[#f59e0b]" />
+            <span className="w-3.5 h-3.5 rounded-full bg-[#10b981]" />
+          </div>
+
+          <div
+            style={{ fontFamily: fontMono }}
+            className="px-6 py-1.5 rounded-lg bg-[#ffffff] border border-[#cbd5e1] text-sm font-semibold text-[#0f172a] flex items-center gap-2 shadow-xs"
+          >
+            <Lock className="w-3.5 h-3.5 text-[#10b981]" />
+            <span>https://robokinetic3d.vercel.app/</span>
+          </div>
+
+          <div className="flex items-center gap-2 px-3 py-1 rounded-lg bg-[#ffffff] border border-[#cbd5e1] text-xs font-bold text-[#0f172a]">
+            <Sun className="w-4 h-4 text-[#ea580c]" />
+            <span>Vista Clara</span>
+          </div>
+        </div>
+
+        {/* Light Mode Real UI Viewport */}
+        <div className="relative flex-1 overflow-hidden bg-[#f8fafc]">
+          <div
+            style={{
+              scale: `${zoomScale}`,
+              translate: `${panX}px ${panY}px`,
+            }}
+            className="w-full h-full relative flex items-center justify-center"
+          >
+            <Img
+              src={staticFile('web/web-light-overview.png')}
+              style={{ opacity: overviewOpacity }}
+              className="absolute inset-0 w-full h-full object-contain"
+            />
+            <Img
+              src={staticFile('web/web-light-pickplace.png')}
+              style={{ opacity: pickOpacity }}
+              className="absolute inset-0 w-full h-full object-contain"
+            />
+            <Img
+              src={staticFile('web/web-light-report.png')}
+              style={{ opacity: reportOpacity }}
+              className="absolute inset-0 w-full h-full object-contain"
+            />
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+};
+
+export const Scene8Overlay: React.FC<SceneOverlayProps> = ({ fontSans, fontMono }) => {
   const frame = useCurrentFrame();
   const { fps } = useVideoConfig();
 
   const enter = spring({ frame, fps, config: { damping: 200 } });
-  const leakAlpha = interpolate(frame, [0, 60, 140], [0.28, 0.18, 0.1], {
+  const qrSpring = spring({ frame, fps, delay: 14, config: { damping: 20, stiffness: 160 } });
+  const leakAlpha = interpolate(frame, [0, 60, 140], [0.26, 0.16, 0.08], {
     extrapolateLeft: 'clamp',
     extrapolateRight: 'clamp',
   });
-  const items = [
-    { icon: Layers, title: 'Interfaz CAD Web', desc: 'React + Vite + Three.js en tiempo real', color: '#ea580c' },
-    { icon: Crosshair, title: 'Cinemática y Seguridad', desc: 'FK/IK sin NaN, límites de mesa y torque J2', color: '#38bdf8' },
-    { icon: Sparkles, title: 'Construido con Antigravity IDE', desc: 'Arquitectura modular verificada y lista para usar', color: '#10b981' },
-  ];
 
   return (
-    <div style={{ fontFamily: fontSans }} className="absolute inset-0 pointer-events-none p-16 flex flex-col justify-between">
+    <div style={{ fontFamily: fontSans }} className="absolute inset-0 pointer-events-none p-16 flex justify-between items-stretch gap-12">
       <div
         style={{
           opacity: leakAlpha,
           background:
-            'radial-gradient(ellipse 65% 55% at 85% 15%, rgba(56, 189, 248, 0.35), rgba(234, 88, 12, 0.15) 55%, transparent 80%)',
+            'radial-gradient(ellipse 65% 55% at 85% 20%, rgba(234, 88, 12, 0.32), rgba(56, 189, 248, 0.14) 55%, transparent 80%)',
         }}
         className="absolute inset-0 pointer-events-none"
       />
 
-      <div
-        style={{
-          opacity: enter,
-          translate: `0px ${interpolate(enter, [0, 1], [-24, 0])}px`,
-        }}
-        className="relative space-y-2"
-      >
-        <div style={{ fontFamily: fontMono }} className="text-sm font-bold uppercase tracking-widest text-[#ea580c]">
-          Proyecto Completado
+      {/* Columna izquierda: Título Hero + UPAO + Autores */}
+      <div className="relative flex flex-col justify-between max-w-2xl">
+        <div
+          style={{
+            opacity: enter,
+            translate: `0px ${interpolate(enter, [0, 1], [-24, 0])}px`,
+          }}
+          className="space-y-3"
+        >
+          <div style={{ fontFamily: fontMono }} className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-lg bg-[#ea580c]/20 border border-[#ea580c]/50 text-[#fb923c] text-sm font-bold uppercase tracking-widest">
+            Proyecto Terminado · Acceso Público
+          </div>
+          <h2 className="text-[84px] font-extrabold text-[#f8fafc] leading-none">
+            Robo<span className="text-[#ea580c]">Kinetic</span> 3D
+          </h2>
+          <p className="text-2xl text-[#cbd5e1] leading-snug">
+            Simulador robótico 3 DOF abierto para estudiantes, docentes y entusiastas de la automatización.
+          </p>
         </div>
-        <h2 className="text-[84px] font-extrabold text-[#f8fafc] leading-none">
-          Robo<span className="text-[#ea580c]">Kinetic</span> 3D
-        </h2>
+
+        <div
+          style={{
+            ...cardStyle,
+            opacity: enter,
+            translate: `0px ${interpolate(enter, [0, 1], [28, 0])}px`,
+          }}
+          className="rounded-2xl border-2 p-6 space-y-4"
+        >
+          <div className="flex items-center gap-3 border-b border-[#334155] pb-3.5">
+            <GraduationCap className="w-6 h-6 text-[#ea580c] shrink-0" />
+            <div>
+              <div className="text-lg font-extrabold text-[#f8fafc]">
+                Universidad Privada Antenor Orrego (UPAO)
+              </div>
+              <div style={{ fontFamily: fontMono }} className="text-xs font-bold text-[#60a5fa]">
+                2.º Ciclo · Ingeniería Electrónica y Mecatrónica
+              </div>
+            </div>
+          </div>
+
+          <div className="flex items-center gap-2.5 text-sm text-[#cbd5e1]">
+            <Users className="w-5 h-5 text-[#38bdf8] shrink-0" />
+            <span className="font-semibold">
+              Sebastian Aguilar Alvarado · Harry Campos Morillas · Adrián Melendez Gennell
+            </span>
+          </div>
+
+          <div className="flex items-center gap-2 text-xs text-[#94a3b8]" style={{ fontFamily: fontMono }}>
+            <Sparkles className="w-4 h-4 text-[#10b981] shrink-0" />
+            <span>Construido con Antigravity IDE + React + Three.js</span>
+          </div>
+        </div>
       </div>
 
-      <div className="relative grid grid-cols-3 gap-7">
-        {items.map((item, idx) => {
-          const itemSpring = spring({ frame, fps, delay: 12 + idx * 10, config: { damping: 20, stiffness: 160 } });
-          const Icon = item.icon;
-          return (
-            <div
-              key={item.title}
-              style={{
-                ...cardStyle,
-                opacity: itemSpring,
-                translate: `0px ${interpolate(itemSpring, [0, 1], [36, 0])}px`,
-              }}
-              className="rounded-2xl border-2 p-7 text-[#f8fafc] space-y-3"
-            >
-              <div
-                style={{ backgroundColor: `${item.color}22`, borderColor: `${item.color}66` }}
-                className="w-12 h-12 rounded-xl border flex items-center justify-center"
-              >
-                <Icon className="w-6 h-6" style={{ color: item.color }} />
-              </div>
-              <div className="text-2xl font-bold">{item.title}</div>
-              <div className="text-lg text-[#cbd5e1] leading-snug">{item.desc}</div>
-            </div>
-          );
-        })}
+      {/* Columna derecha: Tarjeta QR Escaneable hacia robokinetic3d.vercel.app */}
+      <div
+        style={{
+          ...cardStyle,
+          opacity: qrSpring,
+          borderColor: '#ea580c',
+          scale: `${interpolate(qrSpring, [0, 1], [0.9, 1])}`,
+          translate: `${interpolate(qrSpring, [0, 1], [40, 0])}px 0px`,
+        }}
+        className="relative self-center w-[470px] rounded-3xl border-2 p-8 text-[#f8fafc] flex flex-col items-center text-center space-y-5"
+      >
+        <div
+          style={{ fontFamily: fontMono }}
+          className="px-4 py-1.5 rounded-full bg-[#ea580c]/20 border border-[#ea580c]/60 text-[#fb923c] text-xs font-extrabold uppercase tracking-widest"
+        >
+          Prueba la Web en Vivo
+        </div>
+
+        <h3 className="text-3xl font-extrabold leading-tight">
+          Escanea para Abrir RoboKinetic 3D
+        </h3>
+
+        <div className="p-4 rounded-2xl bg-[#ffffff] border-4 border-[#e2e8f0] shadow-2xl">
+          <QrCodeSvg sizePx={276} />
+        </div>
+
+        <div className="w-full space-y-2.5 pt-1">
+          <div
+            style={{ fontFamily: fontMono }}
+            className="w-full py-3 px-4 rounded-xl bg-[#0b1220] border border-[#334155] text-[#38bdf8] text-lg font-extrabold flex items-center justify-center gap-2.5"
+          >
+            <Globe className="w-5 h-5 text-[#ea580c] shrink-0" />
+            <span>robokinetic3d.vercel.app</span>
+          </div>
+          <p className="text-sm text-[#94a3b8] font-medium">
+            Disponible sin descargas ni registros · Vista Clara y Oscura
+          </p>
+        </div>
       </div>
     </div>
   );
