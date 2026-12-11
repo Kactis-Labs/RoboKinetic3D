@@ -5,18 +5,18 @@
     "scene1": {
       "title": "Intro, Equipo UPAO y Propuesta",
       "audioFile": "audio/scene1.mp3",
-      "audioDurationSec": 29.64,
+      "audioDurationSec": 31.944,
       "leadInFrames": 15,
-      "durationSec": 31.14,
-      "durationInFrames": 934
+      "durationSec": 33.444,
+      "durationInFrames": 1003
     },
     "scene2": {
       "title": "Modelo CAD y Cinemática Directa",
       "audioFile": "audio/scene2.mp3",
-      "audioDurationSec": 28.512,
+      "audioDurationSec": 28.776,
       "leadInFrames": 15,
-      "durationSec": 30.012,
-      "durationInFrames": 900
+      "durationSec": 30.276,
+      "durationInFrames": 908
     },
     "scene3": {
       "title": "Cinemática Inversa y Alcance",
@@ -45,27 +45,27 @@
     "scene6": {
       "title": "Cómo se Construyó · Antigravity IDE",
       "audioFile": "audio/scene6.mp3",
-      "audioDurationSec": 29.544,
+      "audioDurationSec": 30.744,
       "leadInFrames": 15,
-      "durationSec": 31.044,
-      "durationInFrames": 931
+      "durationSec": 32.244,
+      "durationInFrames": 967
     },
     "scene7": {
       "title": "Plataforma Web en Vista Clara",
       "audioFile": "audio/scene7.mp3",
-      "audioDurationSec": 21.096,
+      "audioDurationSec": 23.136,
       "leadInFrames": 15,
-      "durationSec": 22.596,
-      "durationInFrames": 678
+      "durationSec": 24.636,
+      "durationInFrames": 739
     },
     "scene8": {
       "title": "Acceso Público QR y Cierre",
       "audioFile": "audio/scene8.mp3",
-      "audioDurationSec": 18.696,
+      "audioDurationSec": 18.456,
       "leadInFrames": 15,
-      "durationSec": 21.196,
-      "durationInFrames": 636
+      "durationSec": 20.956,
+      "durationInFrames": 629
     }
   },
-  "totalEstimatedSec": 214.12
+  "totalEstimatedSec": 219.69
 }

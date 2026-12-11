@@ -17,10 +17,10 @@ SCENES = [
         "text": (
             "¿Te imaginas dominar un brazo robótico industrial sin necesitar hardware costoso "
             "ni correr riesgos en un taller? Así nace RoboKinetic 3D, un proyecto desarrollado "
-            "en la Universidad Privada Antenor Orrego, UPAO, por Sebastian Aguilar Alvarado, "
+            "en la Universidad Privada Antenor Orrego, Upao, por Sebastian Aguilar Alvarado, "
             "Harry Campos Morillas y Adrián Melendez Gennell, estudiantes del segundo ciclo de "
-            "Ingeniería Electrónica y Mecatrónica: un simulador interactivo en el navegador "
-            "que une geometría tridimensional, matemática en tiempo real y seguridad física."
+            "Ingeniería Electrónica y Mecatrónica. Esta herramienta funciona como un simulador interactivo "
+            "directo en el navegador que une geometría tridimensional, matemática en tiempo real y seguridad física."
         ),
     },
     {
@@ -28,7 +28,7 @@ SCENES = [
         "title": "Modelo CAD y Cinemática Directa",
         "paddingAfterSec": 1.0,
         "text": (
-            "Para materializar esta idea desde nuestras aulas, el primer paso fue construir un brazo "
+            "Para materializar este simulador desde nuestras aulas, el primer paso fue construir un brazo "
             "con volumen industrial realista y darle movimiento preciso. Mediante deslizadores "
             "en tiempo real controlamos sus tres grados de libertad: la rotación en la base J1, "
             "la elevación del hombro J2 y la extensión del codo J3. Al instante, el motor "
@@ -78,7 +78,7 @@ SCENES = [
             "Ahora bien, ¿cómo cobró vida todo este entorno de manera tan precisa? "
             "El desarrollo completo fue impulsado con Antigravity IDE, que nos permitió orquestar "
             "pieza por pieza la arquitectura del código, el rediseño tridimensional del robot "
-            "y su verificación continua. La escena 3D e interfaz corren directo en tu navegador con React y Three.js, "
+            "y su verificación continua. Gracias a ello, la escena 3D y la interfaz corren directo en tu navegador con React y Three.js, "
             "apoyadas por un núcleo matemático modular en JavaScript que garantiza respuestas deterministas "
             "sin instalaciones ni servidores pesados."
         ),
@@ -88,8 +88,8 @@ SCENES = [
         "title": "Plataforma Web en Vista Clara",
         "paddingAfterSec": 1.0,
         "text": (
-            "Y lo mejor es que RoboKinetic 3D es una plataforma web abierta al público para que cualquier persona "
-            "la pruebe ahora mismo. En su interfaz clara puedes mover cada articulación desde el panel izquierdo, "
+            "Y lo mejor es que RoboKinetic 3D no se limita a esta demostración: es una plataforma web abierta al público "
+            "para que cualquier persona la pruebe ahora mismo. En su interfaz clara puedes mover cada articulación desde el panel izquierdo, "
             "enviar coordenadas con cinemática inversa, lanzar la rutina automática Pick and Place "
             "y revisar en vivo todo el desarrollo matemático del brazo en tiempo real."
         ),
@@ -100,7 +100,7 @@ SCENES = [
         "paddingAfterSec": 2.0,
         "text": (
             "Así, uniendo diseño CAD, física real e ingeniería asistida en Antigravity IDE, "
-            "dejamos lista una herramienta gratuita y abierta desde la UPAO. Escanea el código QR en pantalla "
+            "dejamos lista una herramienta gratuita y abierta desde la Upao. Escanea el código QR en pantalla "
             "o entra directo a robokinetic3d.vercel.app y explora RoboKinetic 3D desde tu propio navegador."
         ),
     },
